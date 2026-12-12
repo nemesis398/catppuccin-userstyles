@@ -1,0 +1,55 @@
+# Element Catppuccin
+
+Catppuccin for [Element Web](https://github.com/element-hq/element-web), the Matrix client, on [app.element.io](https://app.element.io) and on your own instances.
+
+## Setup
+
+app.element.io works right away. For an instance of your own, open the style's settings in Stylus and enter it under **URLs of your own Element instances**, without `https://`, for example `chat\.example\.com`. Put a backslash before every dot and colon. Stylus hands the value to Less as it is, so a bare dot or colon breaks the style, which Stylus then reports as empty, and in an IP address it changes the address without an error. Separate several instances with commas, and add the port if it is not the default one (`localhost\:8080`).
+
+Element Desktop is not covered, because Stylus is a browser extension.
+
+## How the flavor is chosen
+
+The style follows Element's own theme (Settings, Appearance): your Light Flavor with the light and the high-contrast light theme, your Dark Flavor with the dark one. With **Match system theme**, Element picks light or dark from your system, and the style follows that.
+
+The theme previews in those settings each show the flavor of their theme, so you see both before you switch.
+
+## Square corners
+
+**Square corners** is off by default. Switched on, it takes the rounding off panels, message bubbles, buttons, text fields, checkboxes, menus, dialogs, counters and the avatars of spaces. These stay round, because the shape says what they are:
+
+- radio buttons
+- the knob of a switch (its track turns square)
+- presence dots and unread dots
+- the avatars of people and rooms, with the rings and badges on them
+- the pin and your own position on a map
+
+## How it is built
+
+Element resolves its theme to a class on `<body>`, `cpd-theme-light` or `cpd-theme-dark` with an `-hc` variant of each. Its design system, Compound, sets a scale of steps per hue on that class and derives its colors for text, icons, borders and backgrounds from those. The style fills the scales per flavor and then the few roles that need another step: the space panel in crust, the room list in mantle, the conversation in base, borders in surface1.
+
+- Compound's green is Element's brand color, so the green scale holds your accent. Where green means success or "online", it is the palette's green.
+- The names of people take green, sky, pink, mauve, maroon and peach. The default avatars take the same six, as text on a tint.
+- In Latte, text and links in a light hue are mixed 45 % toward text, so they stay above 3:1 on the page.
+- White text and icons on filled buttons take crust, or base in Latte, like all text on a filled color.
+- The rest of the style repeats the rules that carry colors of their own: the sign-in page, older dialogs, code blocks and tables in messages, calls, shadows and the map's controls.
+
+Element keeps its CSS in cascade layers. The style sits outside of them, so it wins without `!important`. Only the square corners have to beat an `!important` of Element's, and they do it from a layer of their own.
+
+## Known gaps
+
+- In Latte, text on a filled color (buttons, counters, mentions of people) stays below 3:1 with the lighter accents (rosewater, flamingo, pink, peach, yellow, green, sky, sapphire, lavender). That is Latte's own palette, and the other styles here handle it the same way.
+- Element's logo on the sign-in page stays green. It is an image, and so are the previews of Labs features and the map itself.
+- QR codes stay black on white, so every device can scan them.
+- Element Call, widgets and integrations are pages of their own inside a frame. The style reaches only the bar around them.
+- With a custom theme from your instance's config, the style takes your Light or Dark Flavor by the theme's `is_dark` and replaces its `compound` colors. Parts that the style leaves to Element and that use the theme's older `colors` keep those. This is read from Element's code, not tried.
+- Compound's class names carry a hash that changes between releases. The style matches only the part before it, but an Element update can still rename one.
+- Calls, shared locations and the image viewer are styled from Element's stylesheets. Nobody has looked at them yet.
+
+## Verified
+
+| Date | Element Web | Pages | Result |
+|---|---|---|---|
+| 2026-12-13 | 1.12.36 | sign-in, registration and welcome page; a room with replies, code, a table, a file, a poll and mentions, in the modern and the bubble layout; thread, message menu, emoji picker, composer, room info, members, profile, search, invite, space and home page, the dialog for a new room, all tabs of the settings, two of the room settings | No color outside the active flavor's palette on any visible element, apart from shades the style mixes from it on purpose, and no text below 3:1 contrast: Mocha with the dark theme, Latte with the light one, and Mocha with square corners. Frappé, Macchiato and Latte with the high-contrast theme passed the same check on a smaller set of pages, and with **Match system theme** a room passed on a dark and on a light system. With yellow as the accent in Latte, text on filled colors is at 2.31:1. |
+
+Checked on an Element Web of our own with a local test server and invented users, with the compiled style added to the page rather than through Stylus. app.element.io served the same version, 1.12.36, on that day, but nobody signed in there for this check.
