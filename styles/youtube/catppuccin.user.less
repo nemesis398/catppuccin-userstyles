@@ -212,11 +212,26 @@
 		.ytp-livebadge-color .ytp-live-badge.ytp-live-badge-is-livehead::before {
 			background: var(--ctp-red) !important;
 		}
-		:is(.ytBadgeShapeLive, .ytBadgeShapeThumbnailLive) {
+		// The same for the badges that say so. YouTube's main site writes them
+		// in a token for white, which is the text color elsewhere.
+		.ytBadgeShapeLive,
+		.ytBadgeShapeThumbnailLive,
+		.ytSpecAvatarShapeLiveBadge,
+		.badge-style-type-live-now-alternate.ytd-badge-supported-renderer,
+		[overlay-style="LIVE"] #time-status.ytd-thumbnail-overlay-time-status-renderer,
+		[data-is-live="true"] .ytp-autonav-live-stamp {
 			background-color: var(--ctp-red) !important;
 			&, & * {
 				color: var(--ctp-on-accent) !important;
 			}
+		}
+		// Everything else the main site writes in that token on its red.
+		.ytBadgeShapePremium,
+		.style-destructive[is-paper-button],
+		#experimental-label.ytd-labs-item-renderer,
+		#microphone-circle.ytd-voice-search-dialog-renderer,
+		[button-color="RED"] #overlay-button.ytd-call-to-action-button-renderer {
+			--t285d1cbb17921f77: var(--ctp-on-accent);
 		}
 
 		// Icons drawn in YouTube's near-black.
@@ -475,7 +490,18 @@
 		.html5-video-player :is(.ytp-settings-menu, .ytp-contextmenu),
 		ytmusic-dialog,
 		ytmusic-menu-popup-renderer,
-		.ytmusicMultiPageMenuRendererHost {
+		.ytmusicMultiPageMenuRendererHost,
+		// The older menus: the box around a list that a button opens (the order
+		// of the comments, for one), suggestions below a text field, the emoji
+		// picker, and the dialogs of the live chat.
+		.dropdown-content.tp-yt-paper-menu-button,
+		.dropdown-content.ytmusic-setting-single-option-menu-renderer,
+		#dropdown:is(.ytd-emoji-input, .yt-live-chat-text-input-field-renderer, .yt-user-mention-autosuggest-input, .ytcp-mention-input, .ytcp-social-suggestion-input),
+		#emojis:is(.ytd-commentbox, .ytd-pdg-comment-preview-renderer),
+		#inner.yt-live-chat-dialog-renderer,
+		tp-yt-iron-dropdown.ytcp-select,
+		ytd-add-to-playlist-renderer:not([dialog]),
+		ytd-engagement-panel-section-list-renderer[dropdown] {
 			background-color: var(--ctp-base) !important;
 			outline: 1px solid var(--ctp-accent) !important;
 			outline-offset: -1px;
@@ -601,7 +627,13 @@
 			backdrop-filter: none !important;
 		}
 		#dismissible.ytd-feed-nudge-renderer,
-		.feed-nudge-content-wrapper {
+		.feed-nudge-content-wrapper,
+		// These take YouTube's black from inside a var(), where the dump of the
+		// main site doesn't see it.
+		.dropdown-content.tp-yt-paper-menu-button,
+		tp-yt-paper-dialog[modern],
+		.toggle-button.tp-yt-paper-toggle-button,
+		.ytAiSearchInputViewModelForm {
 			box-shadow: none !important;
 		}
 		.html5-video-player {
@@ -5411,7 +5443,7 @@
 			background-color: color-mix(in srgb, var(--ctp-mantle) 80%, transparent);
 		}
 		.ytp-ce-live-video-duration {
-			color: color-mix(in srgb, var(--ctp-text) 80%, transparent);
+			color: var(--ctp-on-accent);
 			background-color: var(--ctp-red);
 		}
 		.ytp-ce-playlist-count {
@@ -7410,19 +7442,19 @@
 			color: var(--ctp-yt-green-ink);
 		}
 		.ytBadgeShapeLive {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 			background-color: color-mix(in srgb, var(--ctp-red) 90%, transparent);
 		}
 		.ytBadgeShapeLive.ytBadgeShapeOverlay {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 			background-color: color-mix(in srgb, var(--ctp-red) 90%, transparent);
 		}
 		.ytBadgeShapeLive.ytBadgeShapeModern {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 			background-color: color-mix(in srgb, var(--ctp-red) 90%, transparent);
 		}
 		.ytBadgeShapeLive.ytBadgeShapeModern.ytBadgeShapeOverlay {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 			background-color: color-mix(in srgb, var(--ctp-red) 90%, transparent);
 		}
 		.ytBadgeShapeStatusNew {
@@ -7474,11 +7506,11 @@
 			background-color: color-mix(in srgb, var(--ctp-base) 60%, transparent);
 		}
 		.ytBadgeShapeThumbnailLive {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 			background-color: color-mix(in srgb, var(--ctp-red) 90%, transparent);
 		}
 		.ytBadgeShapeThumbnailLive.ytBadgeShapeModern {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 			background-color: color-mix(in srgb, var(--ctp-red) 90%, transparent);
 		}
 		.ytBadgeShapeThumbnailSpecial {
@@ -8950,11 +8982,11 @@
 			border-left-color: color-mix(in srgb, var(--ctp-red) 90%, transparent);
 		}
 		.badge-style-type-live-now-alternate.ytd-badge-supported-renderer {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 			background-color: color-mix(in srgb, var(--ctp-red) 90%, transparent);
 		}
 		.badge-style-type-live-now-alternate.ytd-badge-supported-renderer yt-icon.ytd-badge-supported-renderer {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 		}
 		.badge-style-type-black.ytd-badge-supported-renderer {
 			color: var(--ctp-text);
@@ -13079,10 +13111,10 @@
 			border-left-color: var(--ctp-text);
 		}
 		.ytSpecAvatarShapeLiveBadgeText {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 		}
 		.ytSpecAvatarShapeLiveBadgeIcon {
-			color: var(--ctp-text);
+			color: var(--ctp-on-accent);
 		}
 		.ytSpecAvatarShapeLiveBadge {
 			background-color: var(--ctp-red);

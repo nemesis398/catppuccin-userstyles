@@ -82,7 +82,7 @@ export function ruleRole(selector, prop, value) {
 	if (prop === "color" && tint >= 60 && tint <= 80 && !OVER.test(part)) v = "var(--ctp-subtext0)";
 	if (prop === "color" && /disabled/i.test(part)) v = v.replace(/^var\(--ctp-overlay[01]\)$/, "var(--ctp-yt-disabled)");
 	// A layer with blur is a shadow, which Flat turns off; one without is a ring.
-	if (prop === "box-shadow") v = splitLayers(v).map((l) => (/^var\(--[\w-]*shadow,/.test(l) ? l.replace(new RegExp(SHADOW, "g"), "var(--ctp-yt-shadow)") : blurred(l) ? l.replace(SHADOW, "var(--ctp-yt-shadow)") : l)).join(", ");
+	if (prop === "box-shadow") v = splitList(v).map((l) => (/^var\(--[\w-]*shadow,/.test(l) ? l.replace(new RegExp(SHADOW, "g"), "var(--ctp-yt-shadow)") : blurred(l) ? l.replace(SHADOW, "var(--ctp-yt-shadow)") : l)).join(", ");
 	return v;
 }
 
@@ -92,21 +92,49 @@ function blurred(layer) {
 	return Number.parseFloat(lengths[2] ?? "0") > 0 && !/\binset\b/.test(layer);
 }
 
-function splitLayers(value) {
+// The parts of a list between its outer commas: shadow layers or selectors.
+function splitList(value) {
 	const layers = [""];
 	let depth = 0;
 	for (const c of value) {
 		if (c === "," && depth === 0) layers.push("");
 		else layers[layers.length - 1] += c;
-		depth += c === "(" ? 1 : c === ")" ? -1 : 0;
+		depth += "([".includes(c) ? 1 : ")]".includes(c) ? -1 : 0;
 	}
 	return layers.map((l) => l.trim());
 }
 
-// Words on a fill of the accent or of red take the color that reads on it.
+// Words on a fill of the accent or of red take the color that reads on it,
+// also where one of the two lets a little of the page or the video through.
+const FILL = /^(?:var\(--ctp-(?:accent|red)\)|color-mix\(in srgb, var\(--ctp-(?:accent|red)\) (\d+)%, transparent\))$/;
+const WORDS = /^(?:var\(--ctp-[\w-]+\)|color-mix\(in srgb, var\(--ctp-[\w-]+\) \d+%, transparent\))$/;
 export function ruleText(value, background) {
-	return /^var\(--ctp-(?:accent|red)\)$/.test(background ?? "") && /^var\(--ctp-\w+\)$/.test(value) ? "var(--ctp-on-accent)" : value;
+	const fill = (background ?? "").match(FILL);
+	return fill && Number(fill[1] ?? 100) >= 60 && WORDS.test(value) ? "var(--ctp-on-accent)" : value;
 }
+
+// The fill behind a selector's words: its own, or that of the part they lie
+// in, which is the selector without its last step (".badge yt-icon") or
+// YouTube's name for a part of it (".LiveBadgeText"). The nearest one counts.
+// rules: [{ selector, media, prop, value }], with palette colors.
+export function fillFinder(rules) {
+	const fills = new Map();
+	for (const r of rules) {
+		if (r.prop === "background-color") for (const part of splitList(r.selector)) fills.set(`${r.media} ${part}`, r.value);
+	}
+	const behind = (media, part) => {
+		for (let s = part; s; s = container(s)) {
+			const fill = fills.get(`${media} ${s}`) ?? fills.get(`null ${s}`);
+			if (fill) return fill;
+		}
+	};
+	return ({ selector, media }) => {
+		const found = new Set(splitList(selector).map((part) => behind(media, part)));
+		return found.size === 1 ? [...found][0] : undefined;
+	};
+}
+
+const container = (selector) => selector.match(/^(.*[\w-])(?:Text|Icon|Label)$/)?.[1] ?? selector.match(/^(.*[^\s>+~])\s*[\s>]\s*(?:[^\s>+~()[\]]|\([^()]*\)|\[[^\]]*\])+$/)?.[1];
 
 // Red that means live, recording, an error or a destructive action stays
 // red; every other red is the brand's and takes the accent. Token names and
@@ -300,12 +328,12 @@ export function renderRules(dump) {
 		open = null;
 	};
 	const map = (r) => ruleRole(r.selector, r.prop, semantic(mapValue(r.value, "dark", dump.background), r.selector));
-	const fills = new Map(dump.rules.filter((r) => r.prop === "background-color").map((r) => [`${r.media} ${r.selector}`, map(r)]));
+	const fillBehind = fillFinder(dump.rules.map((r) => ({ ...r, value: map(r) })));
 	for (const r of dump.rules) {
 		if (RULES_EXCLUDE.test(r.selector)) continue;
 		let value = map(r);
 		if (value === r.value) continue;
-		if (r.prop === "color") value = ruleText(value, fills.get(`${r.media} ${r.selector}`));
+		if (r.prop === "color") value = ruleText(value, fillBehind(r));
 		if (!open || open.selector !== r.selector || open.media !== r.media) {
 			close();
 			open = r;

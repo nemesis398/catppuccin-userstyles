@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { mapColor, renderBlock, renderRules, ruleRole, ruleText, tokenRole } from "./youtube-tokens.mjs";
+import { fillFinder, mapColor, renderBlock, renderRules, ruleRole, ruleText, tokenRole } from "./youtube-tokens.mjs";
 
 const CLI = new URL("./youtube-tokens.mjs", import.meta.url).pathname;
 
@@ -279,19 +279,92 @@ test("words on a fill of the accent take the color on the accent", () => {
 	assert.match(out, /color: var\(--ctp-on-accent\);\n\t*background-color: var\(--ctp-accent\);/);
 });
 
-// The dumps are not kept, so a change of the roles is carried over by hand:
-// this says whether the block in the style is still what the script would write.
-test("the block in the style follows the roles", () => {
+// YouTube's own values as its stylesheets have them in the dark theme, at
+// least one for every rule in ruleRole and ruleText, and what the script must
+// write for each. The dumps are not kept, so this is what holds the rules down.
+const SAMPLE = [
+	// [selector, property, YouTube's value, the value in the block]
+	[".ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal", "background-color", "rgba(255, 255, 255, 0.1)", "var(--ctp-surface0)"],
+	[".ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal:hover", "background-color", "rgba(255, 255, 255, 0.2)", "var(--ctp-surface1)"],
+	[".ytSpecButtonShapeNextMono.ytSpecButtonShapeNextOutline", "border-top-color", "rgba(255, 255, 255, 0.2)", "var(--ctp-surface2)"],
+	[".ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextTonal", "background-color", "rgba(255, 255, 255, 0.1)", "color-mix(in srgb, var(--ctp-text) 10%, transparent)"],
+	[".ytSpecButtonShapeNextDisabled.ytSpecButtonShapeNextFilled", "color", "#717171", "var(--ctp-yt-disabled)"],
+	["#secondary-text.ytd-sponsorships-live-chat-header-renderer", "color", "rgba(255, 255, 255, 0.7)", "var(--ctp-subtext0)"],
+	["a.yt-simple-endpoint", "color", "#3ea6ff", "var(--ctp-accent)"],
+	[".iv-button:hover", "background-color", "#126db3", "var(--ctp-accent)"],
+	[".moderator-icon.ytd-comment-view-model", "color", "#3ea6ff", "var(--ctp-blue)"],
+	["yt-confirm-dialog-renderer", "background-color", "#282828", "var(--ctp-base)"],
+	[".menu-item:hover", "background-color", "#282828", "var(--ctp-surface0)"],
+	[".WARNING.yt-alert-renderer", "background-color", "#ffd600", "var(--ctp-peach)"],
+	[".ytp-ad-overlay-link", "color", "#ffd600", "var(--ctp-yt-yellow-ink)"],
+	["tp-yt-paper-toast", "box-shadow", "rgba(0, 0, 0, 0.26) 0px 2px 5px 0px", "color-mix(in srgb, var(--ctp-yt-shadow) 26%, transparent) 0px 2px 5px 0px"],
+	[".dropdown-content.tp-yt-paper-menu-button", "box-shadow", "var(--paper-menu-button-content-box-shadow,0 2px 2px 0 rgba(0,0,0,.14))", "var(--paper-menu-button-content-box-shadow,0 2px 2px 0 color-mix(in srgb, var(--ctp-yt-shadow) 14%, transparent))"],
+	["tp-yt-paper-dropdown-menu.yt-options-renderer", "--paper-input-container-focus-color", "#3ea6ff", "var(--ctp-accent)"],
+	["tp-yt-paper-dialog", "--paper-dialog-background-color", "#212121", "var(--ctp-base)"],
+	// Words on a fill: its own, see-through or not, and that of the part they lie in.
+	[".ytmusicTrackInfoLiveBadge", "background-color", "rgb(225, 0, 45)", "var(--ctp-red)"],
+	[".ytmusicTrackInfoLiveBadge", "color", "rgb(255, 255, 255)", "var(--ctp-on-accent)"],
+	[".badge-style-type-live-now-alternate.ytd-badge-supported-renderer", "background-color", "rgba(225, 0, 45, 0.9)", "color-mix(in srgb, var(--ctp-red) 90%, transparent)"],
+	[".badge-style-type-live-now-alternate.ytd-badge-supported-renderer", "color", "#fff", "var(--ctp-on-accent)"],
+	[".badge-style-type-live-now-alternate.ytd-badge-supported-renderer yt-icon.ytd-badge-supported-renderer", "color", "#fff", "var(--ctp-on-accent)"],
+	[".ytp-ce-live-video-duration", "color", "rgba(255, 255, 255, 0.8)", "var(--ctp-on-accent)"],
+	[".ytp-ce-live-video-duration", "background-color", "rgb(204, 0, 0)", "var(--ctp-red)"],
+	[".ytSpecAvatarShapeLiveBadgeText", "color", "#fff", "var(--ctp-on-accent)"],
+	[".ytSpecAvatarShapeLiveBadge", "background-color", "rgb(225, 0, 45)", "var(--ctp-red)"],
+	[".ytBadgeShapeStatusError", "background-color", "rgba(255, 0, 51, 0.2)", "color-mix(in srgb, var(--ctp-red) 20%, transparent)"],
+	[".ytBadgeShapeStatusError", "color", "#fff", "var(--ctp-text)"],
+];
+
+test("YouTube's own rules come out with the colors of their jobs", () => {
+	const rules = SAMPLE.map(([selector, prop, value]) => ({ selector, media: null, prop, value, important: false }));
+	const out = declarations(renderRules({ site: "x", background: "#0f0f0f", rules }));
+	assert.deepEqual(out.map((r) => [r.selector, r.prop, r.value]), SAMPLE.map(([selector, prop, , want]) => [selector, prop, want]));
+});
+
+test("words take the nearest fill behind them", () => {
+	const fill = (selector, value, media = null) => ({ selector, media, prop: "background-color", value });
+	const behind = fillFinder([fill(".a, .b", "red"), fill(".a .c", "blue"), fill(".d:is(.x, .y) > .e", "green"), fill(".f", "pink", "print")]);
+	const of = (selector, media = null) => behind({ selector, media });
+	assert.equal(of(".b"), "red");
+	assert.equal(of(".a .icon .g"), "red");
+	assert.equal(of(".a .c .g"), "blue");
+	assert.equal(of(".d:is(.x, .y) > .e svg"), "green");
+	assert.equal(of(".a, .z"), undefined);
+	assert.equal(of(".f"), undefined);
+	assert.equal(of(".f", "print"), "pink");
+	assert.equal(of(".a", "print"), "red");
+});
+
+// The declarations of a generated mixin, each with its media query.
+function declarations(text) {
+	const out = [];
+	let media = null, selector = null;
+	for (const line of text.split("\n")) {
+		const [, query] = line.match(/^\t\t@media (.+) \{$/) ?? [], [, open] = line.match(/^\t+([^\t@].*) \{$/) ?? [];
+		const [, prop, value] = line.match(/^\t+([\w-]+): (.+?)(?: !important)?;$/) ?? [];
+		if (query) media = query;
+		else if (line === "\t\t}") media = null;
+		else if (open) selector = open;
+		else if (prop) out.push({ selector, media, prop, value });
+	}
+	return out;
+}
+
+// A change in the roles is carried over into the block by hand. This runs the
+// roles over what the block already says, so it notices tokens that have
+// another role now and colors that a rule would still change. It cannot
+// notice a rule that gives another result for YouTube's own values: those are
+// gone from the block, and the sample above stands in for them.
+test("the roles have nothing left to change in the block", () => {
 	const text = readFileSync(new URL("../styles/youtube/catppuccin.user.less", import.meta.url), "utf8");
 	const block = text.slice(text.indexOf("/* ctp-tokens:start */"), text.indexOf("/* ctp-tokens:end */"));
 	const stale = [];
-	for (const [, selector, body] of block.matchAll(/\n\t+([^\n]+) \{((?:\n\t+[\w-]+: [^\n]+;)+)/g)) {
-		const rules = [...body.matchAll(/([\w-]+): (.+?)( !important)?;/g)].map(([, prop, value]) => ({ prop, value }));
-		const fill = rules.findLast((r) => r.prop === "background-color")?.value;
-		for (const { prop, value } of rules) {
-			let want = /^\.(dark|light)\(\)$/.test(selector) ? tokenRole(prop, value) : ruleRole(selector, prop, value);
-			if (prop === "color") want = ruleText(want, fill);
-			if (want !== value) stale.push(`${selector} { ${prop}: ${value} }, not ${want}`);
+	for (const site of block.split(/\n(?=#yt-)/).slice(1)) {
+		const rules = declarations(site), fillBehind = fillFinder(rules);
+		for (const r of rules) {
+			let want = site.startsWith("#yt-tokens") ? tokenRole(r.prop, r.value) : ruleRole(r.selector, r.prop, r.value);
+			if (r.prop === "color") want = ruleText(want, fillBehind(r));
+			if (want !== r.value) stale.push(`${r.selector} { ${r.prop}: ${r.value} }, not ${want}`);
 		}
 	}
 	assert.deepEqual(stale, []);
