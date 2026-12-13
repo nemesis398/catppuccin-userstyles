@@ -88,16 +88,19 @@
 		/* A pale accent takes the ink of Latte's light hues, so that the words
 		   on a button and the words of a link can be read. 18% is where the
 		   page color on it drops below 4:1. */
+		.ink(@c) {
+			@r: if((@flavor = latte) and (luma(@c) > 18%), mix(@text, @c, 45%), @c);
+		}
 		@hue: @catppuccin[@@flavor][@@accentColor];
-		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
+		@accent: .ink(@hue)[@r];
 		@on-accent: if(@flavor = latte, @base, @crust);
 		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		@disabled: if(@flavor = latte, @overlay2, @overlay0);
 		/* State hues that color words or fill a box with words get the same mix */
-		@green-f: if((@flavor = latte) and (luma(@green) > 18%), mix(@text, @green, 45%), @green);
-		@peach-f: if((@flavor = latte) and (luma(@peach) > 18%), mix(@text, @peach, 45%), @peach);
-		@blue-f: if((@flavor = latte) and (luma(@blue) > 18%), mix(@text, @blue, 45%), @blue);
-		@yellow-f: if((@flavor = latte) and (luma(@yellow) > 18%), mix(@text, @yellow, 45%), @yellow);
+		@green-f: .ink(@green)[@r];
+		@peach-f: .ink(@peach)[@r];
+		@blue-f: .ink(@blue)[@r];
+		@yellow-f: .ink(@yellow)[@r];
 		--ctp-accent: @accent;
 		--ctp-on-accent: @on-accent;
 		color-scheme: if((@flavor = latte), light, dark);

@@ -5343,6 +5343,11 @@
 /* Mixins live outside @-moz-document and are called by their full path, so
 	 the variables one call returns cannot leak into the next. */
 #agh {
+	/* A hue as ink: in Latte a light one is mixed toward text. */
+	.ink(@name; @c) {
+		--ctp-@{name}-ink: if((@flavor = latte) and (luma(@c) > 18%), mix(@text, @c, 45%), @c);
+	}
+
 	.vars(@flavor) {
 		#lib.palette();
 		#lib.css-variables();
@@ -5357,24 +5362,25 @@
 		@pale: if(@flavor = latte, 10%, 20%);
 		color-scheme: if(@flavor = latte, light, dark);
 		--ctp-accent: @accent;
-		--ctp-accent-hover: if(@flavor = latte, darken(@accent, 8%), lighten(@accent, 8%));
-		--ctp-accent-pressed: if(@flavor = latte, darken(@accent, 8%), lighten(@accent, 8%));
+		@accent-hover: if(@flavor = latte, darken(@accent, 8%), lighten(@accent, 8%));
+		--ctp-accent-hover: @accent-hover;
+		--ctp-accent-pressed: @accent-hover;
 		--ctp-on-accent: @on-accent;
 		--ctp-placeholder: @placeholder;
 		--ctp-disabled: @disabled;
 
 		/* The same ink for every other light hue that colors words, in Latte */
-		--ctp-rosewater-ink: if((@flavor = latte) and (luma(@rosewater) > 18%), mix(@text, @rosewater, 45%), @rosewater);
-		--ctp-flamingo-ink: if((@flavor = latte) and (luma(@flamingo) > 18%), mix(@text, @flamingo, 45%), @flamingo);
-		--ctp-pink-ink: if((@flavor = latte) and (luma(@pink) > 18%), mix(@text, @pink, 45%), @pink);
-		--ctp-maroon-ink: if((@flavor = latte) and (luma(@maroon) > 18%), mix(@text, @maroon, 45%), @maroon);
-		--ctp-peach-ink: if((@flavor = latte) and (luma(@peach) > 18%), mix(@text, @peach, 45%), @peach);
-		--ctp-yellow-ink: if((@flavor = latte) and (luma(@yellow) > 18%), mix(@text, @yellow, 45%), @yellow);
-		--ctp-green-ink: if((@flavor = latte) and (luma(@green) > 18%), mix(@text, @green, 45%), @green);
-		--ctp-teal-ink: if((@flavor = latte) and (luma(@teal) > 18%), mix(@text, @teal, 45%), @teal);
-		--ctp-sky-ink: if((@flavor = latte) and (luma(@sky) > 18%), mix(@text, @sky, 45%), @sky);
-		--ctp-sapphire-ink: if((@flavor = latte) and (luma(@sapphire) > 18%), mix(@text, @sapphire, 45%), @sapphire);
-		--ctp-lavender-ink: if((@flavor = latte) and (luma(@lavender) > 18%), mix(@text, @lavender, 45%), @lavender);
+		#agh.ink(rosewater; @rosewater);
+		#agh.ink(flamingo; @flamingo);
+		#agh.ink(pink; @pink);
+		#agh.ink(maroon; @maroon);
+		#agh.ink(peach; @peach);
+		#agh.ink(yellow; @yellow);
+		#agh.ink(green; @green);
+		#agh.ink(teal; @teal);
+		#agh.ink(sky; @sky);
+		#agh.ink(sapphire; @sapphire);
+		#agh.ink(lavender; @lavender);
 
 		/* Named colors */
 		--indigo: @lavender;

@@ -129,11 +129,12 @@ const LADDER = ["crust", "mantle", "base", "surface0", "surface1", "surface2", "
 const HUES = [[12, "accent"], [35, "peach"], [65, "yellow"], [150, "green"], [185, "teal"], [200, "sky"], [235, "blue"], [255, "lavender"], [290, "mauve"], [345, "pink"], [361, "accent"]];
 const GRAY_CHROMA = 24; // max - min of the channels, 0-255
 const SOLID_TINT = 0.7; // a tint with at least this share of the hue's contrast is the hue itself
-// YouTube's own secondary and primary text per theme, the anchors that map
-// onto subtext0 and text.
+// Contrast ratios YouTube keeps for readable grays: secondary and body text.
 const READABLE = [3, 4.5];
 // YouTube's page backgrounds, for a dump that lacks one (Music has no light theme).
 const DEFAULT_BACKGROUND = { dark: "#0f0f0f", light: "#fff" };
+// YouTube's own secondary and primary text per theme, the anchors that map
+// onto subtext0 and text.
 const ANCHORS = { dark: ["aaaaaa", "f1f1f1"], light: ["606060", "0f0f0f"] };
 
 const hex = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));

@@ -39,8 +39,11 @@
 		/* A pale accent takes the ink of Latte's light hues, so that the words
 		   on a button and the words of a link can be read. 18% is where the
 		   page color on it drops below 4:1. */
+		.ink(@c) {
+			@r: if((@flavor = latte) and (luma(@c) > 18%), mix(@text, @c, 45%), @c);
+		}
 		@hue: @catppuccin[@@flavor][@@accentColor];
-		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
+		@accent: .ink(@hue)[@r];
 		@on-accent: if(@flavor = latte, @base, @crust);
 		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		--ctp-accent: @accent;
@@ -57,23 +60,22 @@
 		@ft: @yellow;       // Feiertag
 		@ab: @mauve;        // Abgabe
 		@qg: @pink;
-		@cp: @pink;
 		@moodle: @peach;
 		@nextcloud: @lavender;
 		@flow: @sky;
 
 		/* Titles and counters take the category color as words, so in Latte a
 		   light hue is mixed toward text. Dots and borders keep the pure hue. */
-		@ln-t: if((@flavor = latte) and (luma(@ln) > 18%), mix(@text, @ln, 45%), @ln);
-		@pr-t: if((@flavor = latte) and (luma(@pr) > 18%), mix(@text, @pr, 45%), @pr);
-		@ex-t: if((@flavor = latte) and (luma(@ex) > 18%), mix(@text, @ex, 45%), @ex);
-		@ft-t: if((@flavor = latte) and (luma(@ft) > 18%), mix(@text, @ft, 45%), @ft);
-		@ab-t: if((@flavor = latte) and (luma(@ab) > 18%), mix(@text, @ab, 45%), @ab);
-		@qg-t: if((@flavor = latte) and (luma(@qg) > 18%), mix(@text, @qg, 45%), @qg);
-		@flow-t: if((@flavor = latte) and (luma(@flow) > 18%), mix(@text, @flow, 45%), @flow);
+		@ln-t: .ink(@ln)[@r];
+		@pr-t: .ink(@pr)[@r];
+		@ex-t: .ink(@ex)[@r];
+		@ft-t: .ink(@ft)[@r];
+		@ab-t: .ink(@ab)[@r];
+		@qg-t: .ink(@qg)[@r];
+		@flow-t: .ink(@flow)[@r];
 		/* Badges are filled and carry words */
-		@moodle-f: if((@flavor = latte) and (luma(@moodle) > 18%), mix(@text, @moodle, 45%), @moodle);
-		@nextcloud-f: if((@flavor = latte) and (luma(@nextcloud) > 18%), mix(@text, @nextcloud, 45%), @nextcloud);
+		@moodle-f: .ink(@moodle)[@r];
+		@nextcloud-f: .ink(@nextcloud)[@r];
 
 		/* ---------- Site variables ---------- */
 		--color-primary: @mantle;          // header, menu panel, toast backgrounds
