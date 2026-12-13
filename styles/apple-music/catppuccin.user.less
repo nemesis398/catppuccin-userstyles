@@ -2,7 +2,7 @@
 @name Apple Music Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/apple-music
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/apple-music
-@version 2026.10.29
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/apple-music/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for Apple Music on the web (music.apple.com and beta)
@@ -13,6 +13,8 @@
 @var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
 @var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -49,14 +51,24 @@
 	#catppuccin(@flavor) {
 		#lib.palette();
 
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
 		@on-accent: if(@flavor = latte, @base, @crust);
+		/* Hues that color words or fill a button with words are mixed toward
+		   text in Latte; the same for placeholders and disabled text. */
+		@warn: if(@flavor = latte, mix(@text, @peach, 45%), @peach);
+		@wait: if(@flavor = latte, mix(@text, @yellow, 45%), @yellow);
+		@good: if(@flavor = latte, mix(@text, @green, 45%), @green);
+		@faint: if(@flavor = latte, @overlay2, @overlay1);
 		@accent-hover: if(@flavor = latte, darken(@accent, 8%), lighten(@accent, 5%));
-		@accent-row: mix(@accent, @base, 35%);
 		@gray4: mix(@surface0, @surface1, 50%);
 		@rgb-accent: e(%("%d, %d, %d", red(@accent), green(@accent), blue(@accent)));
 
 		html:root {
-			#lib.defaults();
+			color-scheme: if(@flavor = latte, light, dark);
 			scrollbar-color: @surface2 transparent;
 
 			--pageBG: @base;
@@ -73,12 +85,12 @@
 			--glassMaterialBackground: fade(@mantle, 70%);
 			--glassMaterialInnerStrokeCombined: fade(@text, 12%);
 			--glassMaterialInnerStroke: @text;
-			--navSidebarBG: fade(@text, 3%);
+			--navSidebarBG: @mantle;
 			--navSidebarBG-default_IC: @mantle;
-			--navSidebarSelectedState: fade(@accent, 15%);
-			--playerBackground: fade(@surface0, 88%);
-			--playerBackgroundFallback: fade(@surface0, 97%);
-			--miniPlayerBackground: fade(@surface0, 90%);
+			--navSidebarSelectedState: @surface1;
+			--playerBackground: fade(@mantle, 88%);
+			--playerBackgroundFallback: fade(@mantle, 97%);
+			--miniPlayerBackground: fade(@mantle, 90%);
 			--playerMissingArtworkIcon: @surface1;
 			--playerMissingArtworkBg: @surface0;
 			--playerPlatterButtonBGFill: @text;
@@ -93,14 +105,14 @@
 			--systemStandardThickMaterialSover-inactive: @base;
 			--systemStandardUltrathickMaterialSover-inactive: @base;
 			--systemHeaderMaterialSover: fade(@base, 80%);
-			--systemToolbarTitlebarMaterialSover: fade(@surface0, 80%);
+			--systemToolbarTitlebarMaterialSover: fade(@mantle, 80%);
 			--systemToolbarTitlebarMaterialSover-inactive: @base;
 			--systemPrimary: @text;
 			--systemPrimary-vibrant: @text;
 			--systemSecondary: @subtext0;
 			--systemSecondary-vibrant: @subtext0;
-			--systemTertiary: @overlay1;
-			--systemTertiary-vibrant: @overlay1;
+			--systemTertiary: @faint;
+			--systemTertiary-vibrant: @faint;
 			--systemQuaternary: fade(@text, 10%);
 			--systemQuaternary-vibrant: @surface0;
 			--systemQuinary: fade(@text, 5%);
@@ -115,10 +127,10 @@
 			--labelDivider: fade(@text, 10%);
 			--labelDivider-vibrant: fade(@text, 13%);
 			--vibrantDivider: fade(@text, 19%);
-			--contextMenuBorderColor: fade(@text, 10%);
+			--contextMenuBorderColor: @accent;
 			--searchBarBorderColor: fade(@text, 15%);
 			--stickyHeaderInnerShadow: fade(@text, 10%);
-			--cardHoverColor: fade(@overlay0, 41%);
+			--cardHoverColor: @surface0;
 			--shelfLockupPlayHover: @subtext0;
 			--segmentedControlBG: fade(@overlay0, 24%);
 			--segmentedControlSelectedBG: @surface2;
@@ -128,15 +140,15 @@
 			--modalCloseButtonBGColor-rollover: @surface1;
 			--modalCloseButtonBGColor-pressed: @mantle;
 			--tracklistAltRowColor: fade(@text, 1.5%);
-			--tracklistHoverColor: fade(@text, 6%);
-			--tracklistWorksTrackHoverColor: fade(@text, 10%);
+			--tracklistHoverColor: @surface0;
+			--tracklistWorksTrackHoverColor: @surface0;
 			--trackBackgroundEven: fade(@text, 5%);
 			--tracklistBadgeBorderColor: @base;
 			--tracklistBadgeBackgroundColor: @surface1;
 			--librarySongsTrackInactiveBG: fade(@text, 12%);
-			--button-circle-background-color: fade(@text, 4%);
+			--button-circle-background-color: @surface0;
 			--button-circle-border-color: fade(@text, 8%);
-			--add-to-library-bg-color: fade(@text, 4%);
+			--add-to-library-bg-color: @surface0;
 			--add-to-library-border-color: fade(@text, 8%);
 			--button-pill-color: @on-accent;
 			--button-pill-background-color: @accent;
@@ -150,7 +162,7 @@
 			--keyColor-rgb: @rgb-accent;
 			--musicKeyColor-rgb: @rgb-accent;
 			--keyColorBG: @accent; // Apple: white with black text in dark mode, a high-contrast surface
-			--selectionColor: @accent-row;
+			--selectionColor: @surface1;
 			--liveBadgePlatterBG: @red;
 			--keyColor: @accent;
 			--keyColor-rollover: @accent-hover;
@@ -164,12 +176,12 @@
 			--musicKeyColor-disabled: fade(@accent, 35%);
 			--systemRed: @red;
 			--systemRed-vibrant: @red;
-			--systemOrange: @peach;
-			--systemOrange-vibrant: @peach;
-			--systemYellow: @yellow;
-			--systemYellow-vibrant: @yellow;
-			--systemGreen: @green;
-			--systemGreen-vibrant: @green;
+			--systemOrange: @warn;
+			--systemOrange-vibrant: @warn;
+			--systemYellow: @wait;
+			--systemYellow-vibrant: @wait;
+			--systemGreen: @good;
+			--systemGreen-vibrant: @good;
 			--systemMint: @teal;
 			--systemMint-vibrant: @teal;
 			--systemTeal: @sapphire;
@@ -186,8 +198,8 @@
 			--systemPink-vibrant: @pink;
 			--systemBrown: @flamingo;
 			--systemBrown-vibrant: @flamingo;
-			--systemLink: @blue;
-			--systemLink-vibrant: @blue;
+			--systemLink: @accent;
+			--systemLink-vibrant: @accent;
 		}
 
 		@on-dark: {
@@ -198,8 +210,8 @@
 			--systemPrimary-vibrantOnDark: @text;
 			--systemSecondary-onDark: @subtext0;
 			--systemSecondary-vibrantOnDark: @subtext0;
-			--systemTertiary-onDark: @overlay1;
-			--systemTertiary-vibrantOnDark: @overlay1;
+			--systemTertiary-onDark: @faint;
+			--systemTertiary-vibrantOnDark: @faint;
 			--systemQuaternary-onDark: fade(@text, 10%);
 			--systemQuaternary-vibrantOnDark: @surface0;
 			--systemQuinary-onDark: fade(@text, 5%);
@@ -225,8 +237,8 @@
 			--systemPrimary-vibrantOnLight: @text;
 			--systemSecondary-onLight: @subtext0;
 			--systemSecondary-vibrantOnLight: @subtext0;
-			--systemTertiary-onLight: @overlay1;
-			--systemTertiary-vibrantOnLight: @overlay1;
+			--systemTertiary-onLight: @faint;
+			--systemTertiary-vibrantOnLight: @faint;
 			--systemQuaternary-onLight: fade(@text, 10%);
 			--systemQuaternary-vibrantOnLight: @surface0;
 			--systemQuinary-onLight: fade(@text, 5%);
@@ -292,7 +304,7 @@
 			color: if(@flavor = latte, @base, @crust);
 		}
 		html .banner .banner__text-container .text__description {
-			color: fade(if(@flavor = latte, @base, @crust), 80%);
+			color: if(@flavor = latte, @base, @crust);
 		}
 
 		/* Divider above the "Open in Music" bar, black at 10% in Apple's CSS
@@ -305,18 +317,18 @@
 			 repeated class lifts this rule to (0,4,1) without depending on the
 			 generated svelte-* class names. */
 		html .app-container .navigation-item--selected.navigation-item--selected.navigation-item--selected {
-			--navSidebarSelectedState: fade(@accent, 15%);
+			--navSidebarSelectedState: @surface1;
 		}
 
 		/* Focused "Up Next" entry, same pattern */
 		html .app-container .up-next-item.up-next-item.up-next-item:focus {
-			--selectionColor: fade(@accent, 15%);
+			--selectionColor: @surface1;
 		}
 
 		/* Selected rows in song lists (Apple: (0,6,0), this rule: (0,6,1)) */
 		html .app-container.app-container.app-container.app-container :is(.section--disc, .section:has(.songs-list), .section:has(.tracklist-footer)) {
-			--selectionColor: @accent-row;
-			--tracklistHoverColor: fade(@text, 6%);
+			--selectionColor: @surface1;
+			--tracklistHoverColor: @surface0;
 			--tracklistBadgeBorderColor: @base;
 			--tracklistBadgeBackgroundColor: @surface1;
 		}
@@ -332,6 +344,84 @@
 		/* Sheet background while it slides in (Apple: (0,4,0) with a literal gray) */
 		html .sliding-modal-content.sliding-modal-content.sliding-modal-content.sliding-modal-content {
 			--slidingModalContentBgColor: @base;
+		}
+
+		/* The icons of the sidebar, a literal light blue on the beta. */
+		html .navigation-item__icon.navigation-item__icon.navigation-item__icon svg {
+			&, & * {
+				fill: @accent;
+			}
+		}
+
+		/* Selection is solid. */
+		html ::selection {
+			background-color: @accent;
+			color: @on-accent;
+		}
+
+		/* The country banner is a floating bar: base with an accent frame. Its
+		   gray is a literal in Apple's CSS, as are the select and its button. */
+		html .banner-container.banner-container {
+			background-color: @base;
+			color: @text;
+			box-shadow: inset 0 0 0 1px @accent;
+		}
+		html .dropdown-button.dropdown-button {
+			background-color: @mantle !important;
+			color: @text;
+			border-color: @surface2 !important;
+		}
+		html .select-button.select-button {
+			background-color: @accent;
+			color: @on-accent;
+		}
+
+		#apple.square(@squareCorners);
+		#apple.flat(@flat; @base; @mantle; @surface0; @text);
+	}
+}
+
+#apple {
+	/* Round stays what says something by being round: people's pictures. */
+	.square(@on) when (@on = 1) {
+		*:not(#ctp, [class*="circle"], [class*="avatar"], [class*="profile"]) {
+			&, &::before, &::after {
+				border-radius: 0 !important;
+			}
+		}
+	}
+
+	/* Glass tokens are see-through; flat makes them the color they sit on.
+	   The player and the volume popover live in shadow roots and read the
+	   same tokens, but their own blur is out of reach. */
+	.flat(@on; @base; @mantle; @surface0; @text) when (@on = 1) {
+		html:root {
+			--fallbackMaterialBG: @base;
+			--shelfBG: mix(@text, @base, 5%);
+			--glassMaterialBackground: @mantle;
+			--glassMaterialBackground-onDark: @mantle;
+			--glassMaterialBackground-onLight: @mantle;
+			--playerBackground: @mantle;
+			--playerBackgroundFallback: @mantle;
+			--miniPlayerBackground: @mantle;
+			--systemStandardUltrathinMaterialSover: @base;
+			--systemStandardThinMaterialSover: @base;
+			--systemStandardMediumMaterialSover: @base;
+			--systemStandardThickMaterialSover: @base;
+			--systemStandardUltrathickMaterialSover: @base;
+			--systemHeaderMaterialSover: @base;
+			--systemToolbarTitlebarMaterialSover: @mantle;
+			--systemQuaternary: mix(@text, @base, 10%);
+			--systemQuinary: mix(@text, @base, 5%);
+			--segmentedControlBG: @surface0;
+			--titleBadgeBG: @surface0;
+		}
+		.vertical-video__artwork-wrapper, .product-lockup__artwork, .banner, .banner__cta-button, .chrome-player {
+			box-shadow: none !important;
+		}
+		*, *::before, *::after {
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
 		}
 	}
 }
