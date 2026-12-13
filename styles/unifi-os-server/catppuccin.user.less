@@ -2,7 +2,7 @@
 @name UniFi OS Server Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/unifi-os-server
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/unifi-os-server
-@version 2026.12.13.2
+@version 2026.12.13.3
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/unifi-os-server/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for UniFi OS Server and its Network application. Set your servers' addresses under URLs.
@@ -17035,26 +17035,49 @@
 	[class*="thumb__"]:not(#ctp) > svg > rect {
 		fill: var(--ctp-accent);
 	}
-	/* Parts without a name, so an update can lose them: the filter column of
-	   the devices and other parts of the page, then framed cards and panels. */
+	/* Parts without a name, so an update can lose them. UniFi's dark and light
+	   theme have names of their own, in this order. First the filter columns
+	   and other parts of the page, then framed cards and panels. */
 	.css-network-1u9m24n, .css-network-1npgd4i, .css-network-x7qwxb,
-	.css-network-ygtelm, .css-network-a4f9hb, .css-network-olndn3,
-	.css-network-aodnvp {
+	.css-network-ygtelm, .css-network-olndn3, .css-network-aodnvp, .css-network-btfo2g,
+	.css-network-la6427, .css-network-hsjt24, .css-network-18oxv5q,
+	.css-network-16c771c, .css-network-1m2r3g4, .css-network-btowj2,
+	.css-network-116q0i5 {
 		&:not(#ctp) {
 			background-color: var(--ctp-base);
 		}
 	}
 	.css-network-x0p9r0, .css-network-13rooib, .css-network-bib04o,
-	.css-network-3r61bo, .css-network-f3cr93, .css-network-wv90kt,
-	.css-network-cezby2, .css-network-11xf7ky,
-	:is(.css-network-f3cr93, .css-network-wv90kt) [data-uic-component="Disclosure.Trigger"],
-	:is(.css-network-ofjnn6, .css-network-4e193m) [data-testid="LOGS_CRITICAL_LOG_ROW_ID"] {
+	.css-network-3r61bo, .css-network-1vptsae, .css-network-f3cr93,
+	.css-network-wv90kt, .css-network-cezby2, .css-network-11xf7ky,
+	.css-network-lr02ea, .css-network-5ui8i0, .css-network-aldaez,
+	.css-network-1u7w6k, .css-network-1o6p5fz, .css-network-1k56sjx,
+	:is(.css-network-f3cr93, .css-network-wv90kt, .css-network-aldaez, .css-network-1u7w6k) [data-uic-component="Disclosure.Trigger"],
+	:is(.css-network-ofjnn6, .css-network-4e193m, .css-network-23kk02, .css-network-12fhe86) [data-testid="LOGS_CRITICAL_LOG_ROW_ID"] {
 		&:not(#ctp) {
 			background-color: var(--ctp-mantle);
 		}
 	}
+	:is(.css-network-1gxonvx, .css-network-10q8jel, .css-network-1ail8ez, .css-network-hgy08n, .css-network-vrkz3, .css-network-zdjbed):not(#ctp):hover {
+		background-color: var(--ctp-surface0);
+	}
+	/* The chips of the WiFi speeds in the light theme that are not selected */
+	.css-network-mbezcd:not(#ctp),
+	.css-network-ferrbs:not(#ctp) {
+		background-color: var(--ctp-surface0);
+	}
+	/* Words in a hue, which Latte cannot read pure: traffic and states */
+	[class*="text__"][class*="color-aqua-06__"]:not(#ctp) {
+		color: var(--ctp-sky-ink);
+	}
+	[class*="text__"][class*="color-positive__"]:not(#ctp) {
+		color: var(--ctp-green-ink);
+	}
+	[class*="text__"][class*="color-notice__"]:not(#ctp) {
+		color: var(--ctp-peach-ink);
+	}
 	/* The buttons on the map of the topology */
-	[class*="group__"][class*="vertical__"]:has(> button):not(#ctp) {
+	[class*="group__"][class*="vertical__"]:has(button):not(#ctp) {
 		background-color: var(--ctp-mantle);
 	}
 	/* Lists and menus of the newer components and of the header: base with the
