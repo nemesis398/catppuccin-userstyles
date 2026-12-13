@@ -2,7 +2,7 @@
 @name Authelia Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/authelia
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/authelia
-@version 2026.11.14
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/authelia/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for self-hosted Authelia portals. Set your portal's address under URLs.
@@ -14,6 +14,8 @@
 @var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
 @var text urls "URLs of your Authelia portals" "localhost\:9091"
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -35,16 +37,59 @@
 	}
 
 	::selection {
-		background-color: color-mix(in srgb, var(--ctp-accent) 30%, transparent);
+		background-color: var(--ctp-accent);
+		color: var(--ctp-on-accent);
 	}
 
-	/* Toasts derive their colors with oklch(from ...), which lands outside the
-	   palette; they are mixed from the toast's own palette color instead. In
-	   Latte the ink leans toward text, or green and yellow stay below 3:1. */
-	[class*="--toast-surface"][class*="--toast-surface"] {
-		--toast-surface: color-mix(in srgb, var(--toast-accent) 15%, var(--ctp-base)) !important;
-		--toast-edge: color-mix(in srgb, var(--toast-accent) 35%, var(--ctp-base)) !important;
-		--toast-ink: color-mix(in srgb, var(--toast-accent), var(--ctp-text) var(--ctp-ink-text)) !important;
+	/* A toast is a floating part: base, framed by its level (accent, peach on
+	   a warning, red on an error), words in text. The icon keeps the color of
+	   its level. Authelia derives these with oklch(from ...), which leaves the
+	   palette. */
+	[data-slot="toast"] {
+		--toast-surface: var(--ctp-base) !important;
+		--toast-edge: var(--ctp-accent) !important;
+		--toast-ink: var(--ctp-text) !important;
+		&[data-type="warning"] {
+			--toast-edge: var(--ctp-peach) !important;
+		}
+		&[data-type="error"] {
+			--toast-edge: var(--ctp-red) !important;
+		}
+		svg {
+			color: var(--toast-accent);
+		}
+	}
+
+	/* Dialogs and sheets float, so they get the accent frame; they draw a
+	   border already. */
+	[role="dialog"], [role="alertdialog"] {
+		border-color: var(--ctp-accent);
+	}
+
+	/* The tooltip is drawn in the text color; it is mantle with a quiet frame. */
+	[data-slot="tooltip-content"] {
+		background-color: var(--ctp-mantle);
+		color: var(--ctp-text);
+		box-shadow: 0 0 0 1px var(--ctp-surface0);
+		> :last-child {
+			background-color: var(--ctp-mantle);
+		}
+	}
+
+	/* Fields are mantle (they are see-through), buttons that rest on a
+	   border are surface0 and go to surface1 under the pointer. */
+	input.border-input, [role="checkbox"]:not([data-checked]) {
+		background-color: var(--ctp-mantle);
+	}
+	button.border-input:not([role="checkbox"]), button.bg-secondary {
+		background-color: var(--ctp-surface0);
+		color: var(--ctp-text);
+		&:hover {
+			background-color: var(--ctp-surface1);
+		}
+	}
+	[role="switch"][data-unchecked] {
+		background-color: var(--ctp-surface2);
 	}
 
 	/* The security key hand and the push phone have no fill of their own, so
@@ -59,7 +104,7 @@
 
 	/* Tailwind classes with literal colors. */
 	.text-\[\#9e9e9e\] { /* ctp-allow: matches the class name */
-		color: var(--ctp-overlay2);
+		color: var(--ctp-subtext0);
 	}
 	.text-\[\#5858ff\] { /* ctp-allow: matches the class name */
 		color: var(--ctp-blue);
@@ -119,6 +164,9 @@
 	[style*="background-color: rgb(98, 211, 47)"] { /* ctp-allow: matches the inline color */
 		background-color: var(--ctp-green) !important;
 	}
+
+	#authelia.square(@squareCorners);
+	#authelia.flat(@flat);
 }
 
 /* Mixins live outside @-moz-document and are called by their full path, so
@@ -127,48 +175,76 @@
 	.vars(@flavor) {
 		#lib.palette();
 		#lib.css-variables();
-		@on-color: if(@flavor = latte, @base, @crust);
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
+		@on-accent: if(@flavor = latte, @base, @crust);
+		/* Warning and success fill buttons and color words: mixed in Latte. */
+		@warn: if(@flavor = latte, mix(@text, @peach, 45%), @peach);
+		@good: if(@flavor = latte, mix(@text, @green, 45%), @green);
 		color-scheme: if(@flavor = latte, light, dark) !important;
 		--ctp-accent: @accent;
-		--ctp-on-accent: @on-color;
-		--ctp-ink-text: if(@flavor = latte, 40%, 0%);
+		--ctp-on-accent: @on-accent;
 
 		--background: @base !important;
 		--foreground: @text !important;
 		--card: @mantle !important;
 		--card-foreground: @text !important;
-		--popover: @mantle !important;
+		--popover: @base !important;
 		--popover-foreground: @text !important;
 		--primary: @accent !important;
-		--primary-foreground: @on-color !important;
+		--primary-foreground: @on-accent !important;
 		--secondary: @maroon !important;
-		--secondary-foreground: @on-color !important;
+		--secondary-foreground: @text !important;
 		--muted: @surface0 !important;
 		--muted-foreground: @subtext0 !important;
 		--accent: @surface0 !important;
 		--accent-foreground: @text !important;
 		--destructive: @red !important;
-		--destructive-foreground: @on-color !important;
-		--success: @green !important;
-		--success-foreground: @on-color !important;
-		--warning: @yellow !important;
-		--warning-foreground: @on-color !important;
+		--destructive-foreground: @on-accent !important;
+		--success: @good !important;
+		--success-foreground: @on-accent !important;
+		--warning: @warn !important;
+		--warning-foreground: @on-accent !important;
 		--info: @blue !important;
-		--info-foreground: @on-color !important;
-		--border: @surface1 !important;
-		--input: @surface1 !important;
+		--info-foreground: @on-accent !important;
+		--border: @surface0 !important;
+		--input: @surface2 !important;
 		--ring: @accent !important;
 		--divider: @surface0 !important;
 		--custom-icon: @text !important;
 		--custom-loading-bar: @accent !important;
 
 		--color-red-400: @red !important;
-		--color-amber-400: @yellow !important;
-		--color-amber-500: @yellow !important;
-		--color-amber-700: if(@flavor = latte, @text, @yellow) !important;
-		--color-green-500: @green !important;
-		--color-green-600: @green !important;
-		--color-green-700: @green !important;
+		--color-amber-400: @warn !important;
+		--color-amber-500: @warn !important;
+		--color-amber-700: @warn !important;
+		--color-green-500: @good !important;
+		--color-green-600: @good !important;
+		--color-green-700: @good !important;
 		--color-black: @crust !important;
+	}
+
+	/* Round stays what says something by being round: the switch.
+	   :not(#ctp) outranks any rounding set with !important. */
+	.square(@on) when (@on = 1) {
+		*:not(#ctp, [data-slot^="switch"], [role="radio"], [type="radio"]) {
+			&, &::before, &::after {
+				border-radius: 0 !important;
+			}
+		}
+	}
+
+	/* Tailwind builds box-shadow from rings and --tw-shadow; only the
+	   shadow part is emptied, so focus rings stay. */
+	.flat(@on) when (@on = 1) {
+		*, *::before, *::after {
+			--tw-shadow: 0 0 transparent !important;
+			--tw-shadow-colored: 0 0 transparent !important;
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
 	}
 }
