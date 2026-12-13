@@ -2,7 +2,7 @@
 @name ITECH Moodle Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/itech-moodle
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/itech-moodle
-@version 2026.10.29
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/itech-moodle/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for the ITECH Moodle (moodle.itech-bs14.de). Follows the site's dark mode toggle.
@@ -14,6 +14,8 @@
 @var checkbox themeLight "Also theme the site's light mode" 0
 @var select lightFlavor "Flavor when the site is in light mode (needs the checkbox above)" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -45,12 +47,60 @@
 		@result: e(%("%d, %d, %d", red(@c), green(@c), blue(@c)));
 	}
 
+	/* Round stays what says something by being round: people's avatars, the
+	   knob of a switch, radio buttons, spinners and the dots of a question
+	   navigation. :not(#ctp) outranks the site's own !important. */
+	#moodle {
+		.square(@on) when (@on = 1) {
+			*:not(#ctp, .userpicture, .userpicture *, .avatar, .avatar *, .rounded-circle, [type="radio"], .custom-radio *, .custom-switch .custom-control-label::after, .spinner-border, .spinner-grow, .loading-icon *, .trafficlight) {
+				&, &::before, &::after {
+					border-radius: 0 !important;
+				}
+			}
+		}
+
+		/* Rings of focus and frames drawn as a shadow stay, so the shadows of
+		   floating and raised parts are removed by class. */
+		.flat(@on) when (@on = 1) {
+			--bs-box-shadow: none;
+			--bs-box-shadow-sm: none;
+			--bs-box-shadow-lg: none;
+			.dropdown-menu, .popover, .modal-content, .toast, .card, .block, .navbar, .drawer, .tooltip-inner,
+			.tox .tox-menu, .tox .tox-dialog, .moodle-dialogue-base .moodle-dialogue-wrap, .format-tiles .tile,
+			.popover-region-container, .message-app, .btn, .courseindex .courseindex-item.pageitem:not(#ctp) {
+				box-shadow: none !important;
+			}
+			/* The bar of the secondary navigation is see-through on the site */
+			.secondary-navigation,
+			.secondary-navigation .navigation {
+				background-color: @base;
+			}
+			*, *::before, *::after {
+				-webkit-backdrop-filter: none !important;
+				backdrop-filter: none !important;
+			}
+		}
+	}
+
 	#catppuccin(@flavor) {
 		#lib.palette();
-		#lib.defaults();
 		#lib.css-variables();
-
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
 		@on-accent: if(@flavor = latte, @base, @crust);
+		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
+		@disabled: if(@flavor = latte, @overlay2, @overlay0);
+		/* State hues that color words or fill a box with words get the same mix */
+		@green-f: if((@flavor = latte) and (luma(@green) > 18%), mix(@text, @green, 45%), @green);
+		@peach-f: if((@flavor = latte) and (luma(@peach) > 18%), mix(@text, @peach, 45%), @peach);
+		@blue-f: if((@flavor = latte) and (luma(@blue) > 18%), mix(@text, @blue, 45%), @blue);
+		@yellow-f: if((@flavor = latte) and (luma(@yellow) > 18%), mix(@text, @yellow, 45%), @yellow);
+		--ctp-accent: @accent;
+		--ctp-on-accent: @on-accent;
+		color-scheme: if((@flavor = latte), light, dark);
 		@arrow: escape(~"@{subtext0}");
 		@select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='@{arrow}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
 
@@ -64,7 +114,7 @@
 		--bs-heading-color: @text;
 		--bs-secondary-color: @subtext0;
 		--bs-secondary-bg: @surface0;
-		--bs-tertiary-color: @overlay1;
+		--bs-tertiary-color: @subtext0;
 		--bs-tertiary-bg: @mantle;
 		--bs-border-color: @surface1;
 		--bs-border-color-translucent: fade(@overlay0, 30%);
@@ -73,10 +123,10 @@
 		--bs-link-hover-color: @accent;
 		--bs-link-hover-color-rgb: #rgb(@accent)[@result];
 		--bs-code-color: @pink;
-		--bs-highlight-bg: fade(@yellow, 30%);
-		--bs-highlight-color: @text;
+		--bs-highlight-bg: @accent;
+		--bs-highlight-color: @on-accent;
 		--bs-focus-ring-color: fade(@accent, 40%);
-		--bs-form-valid-color: @green;
+		--bs-form-valid-color: @green-f;
 		--bs-form-valid-border-color: @green;
 		--bs-form-invalid-color: @red;
 		--bs-form-invalid-border-color: @red;
@@ -86,10 +136,10 @@
 		--bs-secondary-rgb: #rgb(@surface1)[@result];
 		--bs-success: @green;
 		--bs-success-rgb: #rgb(@green)[@result];
-		--bs-info: @sapphire;
-		--bs-info-rgb: #rgb(@sapphire)[@result];
-		--bs-warning: @yellow;
-		--bs-warning-rgb: #rgb(@yellow)[@result];
+		--bs-info: @blue;
+		--bs-info-rgb: #rgb(@blue)[@result];
+		--bs-warning: @peach;
+		--bs-warning-rgb: #rgb(@peach)[@result];
 		--bs-danger: @red;
 		--bs-danger-rgb: #rgb(@red)[@result];
 		--bs-light: @surface0;
@@ -97,25 +147,25 @@
 		--bs-dark: @crust;
 		--bs-dark-rgb: #rgb(@crust)[@result];
 		--bs-primary-text-emphasis: @accent;
-		--bs-success-text-emphasis: @green;
-		--bs-info-text-emphasis: @sapphire;
-		--bs-warning-text-emphasis: @yellow;
+		--bs-success-text-emphasis: @green-f;
+		--bs-info-text-emphasis: @blue-f;
+		--bs-warning-text-emphasis: @peach-f;
 		--bs-danger-text-emphasis: @red;
 		--bs-secondary-text-emphasis: @subtext1;
 		--bs-light-text-emphasis: @text;
 		--bs-dark-text-emphasis: @text;
-		--bs-primary-bg-subtle: fade(@accent, 15%);
-		--bs-success-bg-subtle: fade(@green, 15%);
-		--bs-info-bg-subtle: fade(@sapphire, 15%);
-		--bs-warning-bg-subtle: fade(@yellow, 15%);
-		--bs-danger-bg-subtle: fade(@red, 15%);
+		--bs-primary-bg-subtle: mix(@accent, @base, 15%);
+		--bs-success-bg-subtle: mix(@green, @base, 15%);
+		--bs-info-bg-subtle: mix(@blue, @base, 15%);
+		--bs-warning-bg-subtle: mix(@peach, @base, 15%);
+		--bs-danger-bg-subtle: mix(@red, @base, 15%);
 		--bs-secondary-bg-subtle: @surface0;
 		--bs-light-bg-subtle: @mantle;
 		--bs-dark-bg-subtle: @crust;
 		--bs-primary-border-subtle: fade(@accent, 40%);
 		--bs-success-border-subtle: fade(@green, 40%);
-		--bs-info-border-subtle: fade(@sapphire, 40%);
-		--bs-warning-border-subtle: fade(@yellow, 40%);
+		--bs-info-border-subtle: fade(@blue, 40%);
+		--bs-warning-border-subtle: fade(@peach, 40%);
 		--bs-danger-border-subtle: fade(@red, 40%);
 		--bs-secondary-border-subtle: @surface1;
 		--bs-light-border-subtle: @surface0;
@@ -125,8 +175,8 @@
 		--primary: @accent;
 		--secondary: @surface1;
 		--success: @green;
-		--info: @sapphire;
-		--warning: @yellow;
+		--info: @blue;
+		--warning: @peach;
 		--danger: @red;
 		--light: @surface0;
 		--dark: @crust;
@@ -313,6 +363,17 @@
 
 		scrollbar-color: @surface2 @mantle;
 		accent-color: @accent;
+		#moodle.square(@squareCorners);
+		#moodle.flat(@flat);
+
+		::selection {
+			background-color: var(--ctp-accent);
+			color: var(--ctp-on-accent);
+		}
+		::placeholder {
+			color: @placeholder;
+			opacity: 1;
+		}
 
 		/* ---------- Base ---------- */
 		body,
@@ -364,9 +425,9 @@
 		}
 
 		.text-primary { color: @accent !important; }
-		.text-success { color: @green !important; }
-		.text-info { color: @sapphire !important; }
-		.text-warning { color: @yellow !important; }
+		.text-success { color: @green-f !important; }
+		.text-info { color: @blue-f !important; }
+		.text-warning { color: @peach-f !important; }
 		.text-danger { color: @red !important; }
 
 		.bg-white,
@@ -386,9 +447,9 @@
 		}
 		.bg-primary { background-color: @accent !important; color: @on-accent; }
 		.bg-secondary { background-color: @surface1 !important; color: @text; }
-		.bg-success { background-color: @green !important; color: @on-accent; }
-		.bg-info { background-color: @sapphire !important; color: @on-accent; }
-		.bg-warning { background-color: @yellow !important; color: @on-accent; }
+		.bg-success { background-color: @green-f !important; color: @on-accent; }
+		.bg-info { background-color: @blue-f !important; color: @on-accent; }
+		.bg-warning { background-color: @peach-f !important; color: @on-accent; }
 		.bg-danger { background-color: @red !important; color: @on-accent; }
 
 		.border,
@@ -412,8 +473,8 @@
 		mark,
 		.mark,
 		.highlight {
-			background-color: fade(@yellow, 30%);
-			color: @text;
+			background-color: @accent;
+			color: @on-accent;
 		}
 		blockquote {
 			border-color: @surface1;
@@ -424,7 +485,7 @@
 		.navbar.bg-white,
 		nav.navbar.fixed-top {
 			background-color: @mantle !important;
-			border-color: @crust !important;
+			border-color: transparent !important;
 			box-shadow: none;
 		}
 		.navbar .nav-link,
@@ -515,7 +576,7 @@
 		#nav-drawer {
 			background-color: @mantle;
 			color: @text;
-			border-color: @crust;
+			border-color: transparent;
 		}
 		.drawer-toggler .btn,
 		.drawer-toggles .drawer-toggler .btn {
@@ -540,12 +601,15 @@
 		.courseindex .courseindex-item.pageitem,
 		.courseindex .courseindex-item.pageitem .courseindex-link,
 		.courseindex .courseindex-item.pageitem .courseindex-chevron {
-			background-color: @accent;
-			color: @on-accent;
+			background-color: @surface1;
+			color: @text;
+		}
+		.courseindex .courseindex-item.pageitem {
+			box-shadow: inset 2px 0 0 @accent;
 		}
 		.courseindex .courseindex-item.dimmed .courseindex-link,
 		.courseindex .courseindex-item .courseindex-locked {
-			color: @overlay1;
+			color: @disabled;
 		}
 		.courseindex .current-badge {
 			background-color: @accent;
@@ -572,7 +636,7 @@
 		.card-header,
 		.card-footer,
 		.dashboard-card-footer {
-			background-color: @crust;
+			background-color: @mantle;
 			color: @text;
 			border-color: @surface0;
 		}
@@ -587,9 +651,10 @@
 			color: @text;
 		}
 		.list-group-item.active {
-			background-color: @accent;
-			border-color: @accent;
-			color: @on-accent;
+			background-color: @surface1;
+			border-color: @surface1;
+			color: @text;
+			box-shadow: inset 2px 0 0 @accent;
 		}
 		.course-summaryitem,
 		.coursebox {
@@ -656,8 +721,8 @@
 		.activity-information .badge.alert-success,
 		.completion-info .badge.bg-success,
 		.automatic-completion-conditions .badge.text-bg-success {
-			background-color: fade(@green, 20%) !important;
-			color: @green !important;
+			background-color: mix(@green, @base, 20%) !important;
+			color: @green-f !important;
 		}
 
 		/* Category name on the dashboard's course cards. The site sets a literal
@@ -718,12 +783,12 @@
 		.btn-light,
 		.btn-secondary:not(:disabled):not(.disabled) {
 			--bs-btn-bg: @surface0;
-			--bs-btn-border-color: @surface1;
+			--bs-btn-border-color: @surface2;
 			--bs-btn-color: @text;
 			--bs-btn-hover-bg: @surface1;
 			--bs-btn-hover-color: @text;
 			background-color: @surface0 !important;
-			border-color: @surface1 !important;
+			border-color: @surface2 !important;
 			color: @text !important;
 			&:hover,
 			&:focus,
@@ -751,10 +816,10 @@
 				color: @text;
 			}
 		}
-		.btn-success { background-color: @green; border-color: @green; color: @on-accent; }
+		.btn-success { background-color: @green-f; border-color: @green-f; color: @on-accent; }
 		.btn-danger { background-color: @red; border-color: @red; color: @on-accent; }
-		.btn-warning { background-color: @yellow; border-color: @yellow; color: @on-accent; }
-		.btn-info { background-color: @sapphire; border-color: @sapphire; color: @on-accent; }
+		.btn-warning { background-color: @peach-f; border-color: @peach-f; color: @on-accent; }
+		.btn-info { background-color: @blue-f; border-color: @blue-f; color: @on-accent; }
 		.btn-link {
 			color: @accent;
 		}
@@ -787,11 +852,11 @@
 		input[type="datetime-local"],
 		select,
 		textarea {
-			background-color: @surface0;
+			background-color: @mantle;
 			color: @text !important;
 			border-color: @surface2;
 			&:focus {
-				background-color: @surface0;
+				background-color: @mantle;
 				color: @text !important;
 				border-color: @accent;
 				box-shadow: 0 0 0 0.2rem fade(@accent, 30%);
@@ -799,7 +864,7 @@
 			&:disabled,
 			&[readonly] {
 				background-color: @mantle;
-				color: @overlay1;
+				color: @disabled;
 			}
 		}
 		.custom-select,
@@ -815,13 +880,16 @@
 			border-color: @surface2;
 		}
 		.form-autocomplete-suggestions {
-			background-color: @mantle;
+			background-color: @base;
 			color: @text;
-			border-color: @surface1;
-			li[aria-selected="true"],
+			border-color: @accent;
 			li:hover {
-				background-color: @accent;
-				color: @on-accent;
+				background-color: @surface0;
+				color: @text;
+			}
+			li[aria-selected="true"] {
+				background-color: @surface1;
+				color: @text;
 			}
 		}
 		.form-autocomplete-selection .badge {
@@ -852,16 +920,16 @@
 
 		/* ---------- Dropdowns, popovers, modals, toasts ---------- */
 		.dropdown-menu {
-			--bs-dropdown-bg: @mantle;
-			--bs-dropdown-color: @text;
+						--bs-dropdown-color: @text;
 			--bs-dropdown-link-color: @text;
-			--bs-dropdown-link-hover-bg: @accent;
-			--bs-dropdown-link-hover-color: @on-accent;
-			--bs-dropdown-border-color: @surface0;
+			--bs-dropdown-bg: @base;
+			--bs-dropdown-link-hover-bg: @surface0;
+			--bs-dropdown-link-hover-color: @text;
+			--bs-dropdown-border-color: @accent;
 			--bs-dropdown-divider-bg: @surface0;
-			background-color: @mantle !important;
+			background-color: @base !important;
 			color: @text !important;
-			border: 1px solid @surface0 !important;
+			border: 1px solid @accent !important;
 		}
 		.dropdown-menu a,
 		.dropdown-menu li,
@@ -871,19 +939,17 @@
 		}
 		.dropdown-menu a:hover,
 		.dropdown-menu a:focus,
+		.dropdown-item:hover,
+		.dropdown-item:focus {
+			background-color: @surface0 !important;
+		}
 		.dropdown-menu a.active,
 		.dropdown-menu a:active,
 		.dropdown-menu li[aria-selected="true"],
 		.dropdown-menu .dropdown-item[aria-current="true"],
-		.dropdown-item:hover,
-		.dropdown-item:focus,
 		.dropdown-item.active,
 		.dropdown-item:active {
-			background-color: @accent !important;
-			color: @on-accent !important;
-			* {
-				color: @on-accent !important;
-			}
+			background-color: @surface1 !important;
 		}
 		.dropdown-divider {
 			border-color: @surface0;
@@ -895,23 +961,27 @@
 		.popover,
 		.popover-body,
 		.popover-header {
-			background-color: @mantle;
+			background-color: @base;
 			color: @text;
 			border-color: @surface0;
+		}
+		.popover {
+			border-color: @accent;
 		}
 		.bs-popover-top > .arrow::after,
 		.bs-popover-auto[x-placement^="top"] > .arrow::after,
 		.bs-popover-top > .popover-arrow::after {
-			border-top-color: @mantle;
+			border-top-color: @base;
 		}
 		.bs-popover-bottom > .arrow::after,
 		.bs-popover-auto[x-placement^="bottom"] > .arrow::after,
 		.bs-popover-bottom > .popover-arrow::after {
-			border-bottom-color: @mantle;
+			border-bottom-color: @base;
 		}
 		.tooltip-inner {
-			background-color: @crust;
+			background-color: @mantle;
 			color: @text;
+			box-shadow: 0 0 0 1px @surface0;
 		}
 
 		.modal-content,
@@ -920,13 +990,13 @@
 		.yui3-panel .yui3-widget-bd {
 			background-color: @base;
 			color: @text;
-			border-color: @surface0;
+			border-color: @accent;
 		}
 		.modal-header,
 		.modal-footer,
 		.moodle-dialogue-base .moodle-dialogue-hd,
 		.moodle-dialogue-base .moodle-dialogue-ft {
-			background-color: @mantle;
+			background-color: @base;
 			color: @text;
 			border-color: @surface0;
 		}
@@ -944,9 +1014,9 @@
 
 		.toast,
 		.toast-header {
-			background-color: @mantle;
+			background-color: @base;
 			color: @text;
-			border-color: @surface0;
+			border-color: @accent;
 		}
 
 		/* Notification + messaging popovers */
@@ -954,19 +1024,25 @@
 		.popover-region-header-container,
 		.popover-region-footer-container,
 		.popover-region-content-container {
-			background-color: @mantle;
+			background-color: @base;
 			color: @text;
 			border-color: @surface0;
+		}
+		.popover-region-container {
+			border-color: @accent;
 		}
 		.popover-region-notifications .content-item-container {
 			border-color: @surface0;
 			&.unread {
 				background-color: @surface0;
 			}
-			&:hover,
+			&:hover {
+				background-color: @surface0;
+				color: @text;
+			}
 			&.selected {
-				background-color: @accent;
-				color: @on-accent;
+				background-color: @surface1;
+				color: @text;
 			}
 		}
 		.message-app,
@@ -1002,23 +1078,23 @@
 		}
 		.alert-info,
 		.alert-primary {
-			background-color: fade(@sapphire, 15%);
-			border-color: fade(@sapphire, 40%);
+			background-color: mix(@blue, @base, 15%);
+			border-color: fade(@blue, 40%);
 			color: @text;
 		}
 		.alert-success {
-			background-color: fade(@green, 15%);
+			background-color: mix(@green, @base, 15%);
 			border-color: fade(@green, 40%);
 			color: @text;
 		}
 		.alert-warning {
-			background-color: fade(@yellow, 15%);
-			border-color: fade(@yellow, 40%);
+			background-color: mix(@peach, @base, 15%);
+			border-color: fade(@peach, 40%);
 			color: @text;
 		}
 		.alert-danger,
 		.alert-error {
-			background-color: fade(@red, 15%);
+			background-color: mix(@red, @base, 15%);
 			border-color: fade(@red, 40%);
 			color: @text;
 		}
@@ -1034,11 +1110,11 @@
 		.badge-light,
 		.text-bg-light { background-color: @surface1 !important; color: @text !important; }
 		.badge-success,
-		.text-bg-success { background-color: @green !important; color: @on-accent !important; }
+		.text-bg-success { background-color: @green-f !important; color: @on-accent !important; }
 		.badge-info,
-		.text-bg-info { background-color: @sapphire !important; color: @on-accent !important; }
+		.text-bg-info { background-color: @blue-f !important; color: @on-accent !important; }
 		.badge-warning,
-		.text-bg-warning { background-color: @yellow !important; color: @on-accent !important; }
+		.text-bg-warning { background-color: @peach-f !important; color: @on-accent !important; }
 		.badge-danger,
 		.text-bg-danger { background-color: @red !important; color: @on-accent !important; }
 		.badge-dark,
@@ -1222,10 +1298,10 @@
 			border-color: @surface0;
 		}
 		.que .correct,
-		.que .correct label { color: @green; }
+		.que .correct label { color: @green-f; }
 		.que .incorrect,
 		.que .incorrect label { color: @red; }
-		.que .partiallycorrect { color: @yellow; }
+		.que .partiallycorrect { color: @yellow-f; }
 		.qnbutton {
 			background-color: @surface0;
 			border-color: @surface1;
@@ -1326,16 +1402,22 @@
 		.tox .tox-toolbar__primary,
 		.tox .tox-toolbar__overflow,
 		.tox .tox-toolbar-overlord,
-		.tox .tox-statusbar,
+		.tox .tox-statusbar {
+			background-color: @mantle !important;
+			background-image: none !important;
+			color: @text !important;
+			border-color: @surface1 !important;
+		}
+		/* Menus and dialogs of the editor float: base with an accent frame */
 		.tox .tox-menu,
 		.tox .tox-collection--list,
 		.tox .tox-dialog,
 		.tox .tox-dialog__header,
 		.tox .tox-dialog__footer {
-			background-color: @mantle !important;
+			background-color: @base !important;
 			background-image: none !important;
 			color: @text !important;
-			border-color: @surface1 !important;
+			border-color: @accent !important;
 		}
 		.tox .tox-tbtn,
 		.tox .tox-mbtn,
@@ -1386,12 +1468,12 @@
 		#page-login-index,
 		#page-login-index #page,
 		#page-login-index .login-wrapper {
-			background-color: @crust !important;
+			background-color: @base !important;
 		}
 		.login-container,
 		#page-login-index .card,
 		#page-login-index .login-form {
-			background-color: @base !important;
+			background-color: @mantle !important;
 			color: @text;
 			border-color: @surface0;
 		}
@@ -1411,7 +1493,7 @@
 		.footer-popover,
 		.footer-content-popover,
 		.footer-section {
-			background-color: @crust !important;
+			background-color: @mantle !important;
 			color: @subtext1 !important;
 			border-color: @surface0;
 			a {
@@ -1447,7 +1529,7 @@
 		}
 		.search-input-group .form-control,
 		.simplesearchform .form-control {
-			background-color: @surface0;
+			background-color: @mantle;
 		}
 		.search-input-wrapper > div .icon {
 			color: @subtext0;
@@ -1561,7 +1643,7 @@
 		}
 		table th,
 		table tr th {
-			background: @crust !important;
+			background: @mantle !important;
 			color: @subtext1 !important;
 		}
 		table tr:hover td {
@@ -1620,7 +1702,12 @@
 		/* Notifications */
 		.popover-region-container,
 		.popover-region-footer-container {
-			background-color: @mantle !important;
+			background-color: @base !important;
+		}
+		.popover-region-container {
+			border-color: @accent !important;
+		}
+		.popover-region-footer-container {
 			border-color: @surface0 !important;
 		}
 		.content-item-container.unread {
@@ -1643,7 +1730,7 @@
 		}
 		.tox .tox-tbtn--disabled svg,
 		.tox .tox-menu svg {
-			fill: @overlay1 !important;
+			fill: @disabled !important;
 			filter: none !important;
 		}
 		.tox .tox-statusbar,

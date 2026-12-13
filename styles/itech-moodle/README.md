@@ -16,9 +16,22 @@ Since early November 2026, the site no longer shows its dark mode toggle and nev
 
 To go back to light mode, turn the script off. The "Light mode" button that reappears in the top right does nothing.
 
+## Colors
+
+Which color a part gets follows the [color guide](../../docs/colors.md). What differs from before: warnings are peach instead of yellow, plain information is blue, menus, dialogs, popovers and toasts are base with an accent frame, hovered rows are surface0 and selected rows surface1 instead of the accent, fields are mantle, marked text is the accent, and the login page is base with a mantle card. In Latte, filled state colors and state words are mixed toward text so that they can be read. The third setting, **Also theme the site's light mode**, stays.
+
+## Square corners and Flat
+
+Two settings, both off by default, and both only apply where the style does (dark mode, and light mode if you ticked the checkbox).
+
+- **Square corners** takes off the rounding. People's avatars, radio buttons, the knob of a switch, spinners and the dots of the question navigation keep their shape.
+- **Flat** takes off the shadows of menus, dialogs, cards, blocks and the navigation. Focus rings stay.
+
 ## Known gaps
 
 - The video player keeps its own colors.
+- The yellow of the quiz comment box and of the group event border are left as they were, because what they mean is unclear.
+- The bubble of your own messages is still an accent tint.
 
 ## Verified
 
@@ -26,5 +39,6 @@ To go back to light mode, turn the script off. The "Light mode" button that reap
 |---|---|---|
 | 2026-10-29 | dashboard, a course page with sections, activity links and an embedded video | No color outside the active flavor's palette on any visible element, apart from the video player, in Mocha, Frappé and Macchiato (dark mode) and Latte (light mode with the checkbox ticked). |
 | 2026-11-03 | dashboard, a course page | Dark mode set by `dark-mode.user.js` in Violentmonkey 2.50.0: the site's dark CSS and Mocha apply on both pages. |
+| 2026-12-13 | A test page built from the classes in the style (navbar, tabs, card, buttons, badges, alerts, fields, list rows, menu, popover, toast, tooltip, dialog, table, progress) | No color outside the palette apart from tints and Latte mixes, and no text under 3:1, in Mocha and in Latte; Latte with the yellow accent and both switches on shows no leftover rounding but the exceptions. The real site was not reachable without a login (every address answers 404), so no real page was looked at: the login page, the course page, the gradebook, the editor, the quiz and the calendar were only compiled. |
 
 No screenshots, because every page behind the login shows a student's name and courses.
