@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { mapColor, renderBlock, renderRules } from "./youtube-tokens.mjs";
+import { mapColor, renderBlock, renderRules, ruleRole, ruleText, tokenRole } from "./youtube-tokens.mjs";
 
 const CLI = new URL("./youtube-tokens.mjs", import.meta.url).pathname;
 
@@ -227,4 +227,72 @@ test("a token named for one theme maps in that theme, in both tables", () => {
 		assert.match(t, /--light-theme-background-color: var\(--ctp-base\);/);
 		assert.match(t, /--dark-theme-text-color: var\(--ctp-text\);/);
 	}
+});
+
+test("a token takes the color of its job, by name and by hash", () => {
+	const dark = { "--yt-sys-color-baseline--menu-background": "#282828", "--t518e925f61bdcb91": "#212121", "--ytcp-call-to-action": "#3ea6ff", "--yt-sys-color-baseline--text-disabled": "#717171" };
+	const block = renderBlock([{ site: "www", background: { dark: "#0f0f0f", light: "#fff" }, dark, light: {} }]);
+	assert.match(block, /--yt-sys-color-baseline--menu-background: var\(--ctp-base\);/);
+	assert.match(block, /--t518e925f61bdcb91: var\(--ctp-base\);/);
+	assert.match(block, /--ytcp-call-to-action: var\(--ctp-accent\);/);
+	assert.match(block, /--yt-sys-color-baseline--text-disabled: var\(--ctp-yt-disabled\);/);
+});
+
+test("a rule's blue is the accent, except where it says something", () => {
+	assert.equal(ruleRole("a.link", "color", "var(--ctp-blue)"), "var(--ctp-accent)");
+	assert.equal(ruleRole(".button:hover", "background-color", "color-mix(in srgb, var(--ctp-blue) 54%, var(--ctp-base))"), "var(--ctp-accent)");
+	assert.equal(ruleRole(".moderator-icon", "color", "var(--ctp-blue)"), "var(--ctp-blue)");
+});
+
+test("a floating part is base, its rows are not", () => {
+	assert.equal(ruleRole("yt-confirm-dialog-renderer", "background-color", "var(--ctp-surface0)"), "var(--ctp-base)");
+	assert.equal(ruleRole(".menu-item:hover", "background-color", "var(--ctp-surface0)"), "var(--ctp-surface0)");
+});
+
+test("a tint of the text color is a surface, except over a picture", () => {
+	const tint = (share) => `color-mix(in srgb, var(--ctp-text) ${share}%, transparent)`;
+	assert.equal(ruleRole(".button", "background-color", tint(10)), "var(--ctp-surface0)");
+	assert.equal(ruleRole(".button:hover:not(.ytp-x)", "background-color", tint(20)), "var(--ctp-surface1)");
+	assert.equal(ruleRole(".byline", "color", tint(70)), "var(--ctp-subtext0)");
+	assert.equal(ruleRole(".overlay-button", "background-color", tint(20)), tint(20));
+});
+
+test("light hues take their ink as words and stay pure as fills", () => {
+	assert.equal(ruleRole(".note", "color", "var(--ctp-green)"), "var(--ctp-yt-green-ink)");
+	assert.equal(ruleRole(".note", "background-color", "var(--ctp-green)"), "var(--ctp-green)");
+});
+
+test("a shadow token takes the shadow's color", () => {
+	assert.equal(tokenRole("--ytve-box-shadow-color-top", "color-mix(in srgb, var(--ctp-mantle) 14%, transparent)"), "color-mix(in srgb, var(--ctp-yt-shadow) 14%, transparent)");
+});
+
+test("only the blurred layers of a box shadow are shadows", () => {
+	const mix = (c) => `color-mix(in srgb, var(--ctp-${c}) 14%, transparent)`;
+	assert.equal(ruleRole(".a", "box-shadow", `${mix("mantle")} 0px 2px 2px 0px, ${mix("mantle")} 0px 0px 0px 1px`), `${mix("yt-shadow")} 0px 2px 2px 0px, ${mix("mantle")} 0px 0px 0px 1px`);
+});
+
+test("words on a fill of the accent take the color on the accent", () => {
+	const out = renderRules({ site: "x", background: "#0f0f0f", rules: [
+		{ selector: ".a", media: null, prop: "color", value: "#fff", important: false },
+		{ selector: ".a", media: null, prop: "background-color", value: "#3ea6ff", important: false },
+	] });
+	assert.match(out, /color: var\(--ctp-on-accent\);\n\t*background-color: var\(--ctp-accent\);/);
+});
+
+// The dumps are not kept, so a change of the roles is carried over by hand:
+// this says whether the block in the style is still what the script would write.
+test("the block in the style follows the roles", () => {
+	const text = readFileSync(new URL("../styles/youtube/catppuccin.user.less", import.meta.url), "utf8");
+	const block = text.slice(text.indexOf("/* ctp-tokens:start */"), text.indexOf("/* ctp-tokens:end */"));
+	const stale = [];
+	for (const [, selector, body] of block.matchAll(/\n\t+([^\n]+) \{((?:\n\t+[\w-]+: [^\n]+;)+)/g)) {
+		const rules = [...body.matchAll(/([\w-]+): (.+?)( !important)?;/g)].map(([, prop, value]) => ({ prop, value }));
+		const fill = rules.findLast((r) => r.prop === "background-color")?.value;
+		for (const { prop, value } of rules) {
+			let want = /^\.(dark|light)\(\)$/.test(selector) ? tokenRole(prop, value) : ruleRole(selector, prop, value);
+			if (prop === "color") want = ruleText(want, fill);
+			if (want !== value) stale.push(`${selector} { ${prop}: ${value} }, not ${want}`);
+		}
+	}
+	assert.deepEqual(stale, []);
 });

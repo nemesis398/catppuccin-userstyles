@@ -20,8 +20,21 @@ Catppuccin for YouTube: the main site, YouTube Studio, YouTube Music, the mobile
 | Light Flavor | Latte | |
 | Dark Flavor | Mocha | |
 | Accent | Mauve | Takes the place of YouTube's red: the logo, the progress bar, the subscribe button and selected items. Red that means something (live, recording, errors, delete) stays Red. |
+| Square corners | Off | See below. |
+| Flat (no shadows or blur) | Off | See below. |
 
-Captions keep the colors you set in the player. Thumbnails, video frames and artwork are not tinted; colors YouTube derives from artwork (Mix and playlist headers, the ambient glow, mini game cards, the Music player page) take palette surfaces instead.
+Captions keep the colors you set in the player. Thumbnails, video frames and artwork are not tinted; colors YouTube derives from artwork (Mix and playlist headers, mini game cards, the Music player page) take palette surfaces instead. The ambient glow around a video keeps its colors, but shows only where it is brighter than the page.
+
+## Colors
+
+Which color a part gets follows the [color guide](../../docs/colors.md). Three things differ. Thumbnails and the video are content and keep their own colors. Buttons and labels on top of them sit on see-through Mantle, so that they stay readable over any picture. And a page that shows several channels has an accent Subscribe button for each of them.
+
+## Square corners and Flat
+
+Two settings, both off by default.
+
+- **Square corners** takes off the rounding. Avatars, status dots, radio buttons, spinners, the knob of a switch and the handles of the player's sliders keep their shape.
+- **Flat** takes off shadows and blur, and makes the top bar and the backing of the player's buttons solid. The dark layer behind a dialog stays, and so do the shadows of words that sit directly on a video or picture.
 
 ## How it is built
 
@@ -29,6 +42,7 @@ YouTube draws most of its colors from custom properties: hashed tokens (`--t3e41
 
 - Grays go onto the ladder from crust to text by their contrast with YouTube's background. A gray YouTube keeps readable (3:1 or 4.5:1) stays readable in every flavor.
 - Hues go to their palette color; YouTube's red goes to the accent unless the token or rule is about live, errors, recording or deleting.
+- What a color is for goes before its shade. The `ROLES` table in `scripts/youtube-tokens.mjs` and the rules next to it say which tokens and rules are menus, buttons, states, frames or shadows, as the color guide names them. Change a mapping there and not in the block, or the next run undoes it. `npm test` fails when the block and the roles disagree.
 - Transparency is kept with `color-mix()`.
 - Tokens that YouTube keeps the same in both themes, and all literal rules, are mapped as in the dark theme. They sit on video and artwork, and so they match the player and follow the flavor.
 
@@ -80,19 +94,21 @@ When YouTube changes its colors, dump them again and rerun the generator.
 
 ## Known gaps
 
-- Latte's accents are light, so in Latte most of them stay under 3:1 on the progress bar and under text drawn on them. The played part sits on the track (Surface 0) and on the loaded part (Surface 1); text on the accent is Base, as in live chat's rank chips.
+- Latte's light accents are mixed with Text, as the color guide says, so every one of them is readable as a button. On the progress bar some stay under 3:1. The played part sits on the track (Surface 0) and on the loaded part (Surface 1); text on the accent is Base. These are computed values:
 
   | Accent in Latte | Played part on the track | On the loaded part | Text on the accent |
   |---|---|---|---|
-  | Mauve (default), Red | 3.5:1 | 3.0:1 | 4.8:1 |
-  | Blue, Gray | 3.2:1 | 2.7:1 | 4.3:1 |
-  | Maroon, Teal | 2.4 to 2.6:1 | 2.1 to 2.2:1 | 3.3 to 3.5:1 |
-  | Green, Lavender, Sapphire | 2.0 to 2.2:1 | 1.7 to 1.8:1 | 2.8 to 3.0:1 |
-  | Rosewater, Flamingo, Pink, Peach, Yellow, Sky | 1.7 to 1.9:1 | 1.4 to 1.6:1 | 2.3 to 2.6:1 |
+  | Mauve (default), Red, Maroon, Teal | 3.5 to 3.7:1 | 2.9 to 3.2:1 | 4.7 to 5.1:1 |
+  | Blue, Gray, Green, Peach, Sapphire, Lavender | 3.1 to 3.2:1 | 2.6 to 2.7:1 | 4.2 to 4.4:1 |
+  | Flamingo, Sky | 2.9 to 3.0:1 | 2.5:1 | 4.0 to 4.1:1 |
+  | Rosewater, Pink, Yellow | 2.8:1 | 2.4:1 | 3.8:1 |
 
   In Frappé, Red on the loaded part is 2.7:1; every other dark-flavor pair is at least 3:1.
 - The membership header in live chat is Base on Green in Latte (2.96:1).
 - Captions, YouTube's Ask feature and SponsorBlock's segments are left as they are.
+- The YouTube Music logo is an image and stays red and white.
+- On a watch page of m.youtube.com the video's ambient glow shines through the top bar and tints it.
+- Some tokens that only Studio uses have names that don't say what they are for. They keep the color of the nearest shade.
 
 ## Verified
 
@@ -105,3 +121,8 @@ The checks injected the compiled style and swept every visible element for color
 | 2026-11-13 | music.youtube.com | home, library, search, album, playlist, now playing with the player bar and queue | 0 off-palette, 0 under 3:1 in Mocha; spot checks in Frappé and Macchiato |
 | 2026-11-13 | m.youtube.com | home, watch page, search, menu (signed out, mobile user agent) | 0 off-palette, 0 under 3:1 in Mocha and Latte, and in Mocha with YouTube forced to light; watch page in Frappé and Macchiato |
 | 2026-11-13 | Embedded players | youtube.com/embed and youtube-nocookie.com/embed: idle, paused with controls, settings open | 0 off-palette, 0 under 3:1 in Mocha |
+| 2026-12-13 | www.youtube.com | signed out: home and watch page in Mocha, search in Latte with the accent Yellow and in Frappé with the accent Green, the player's settings menu and the sign-in popover in Mocha, the Share dialog in Latte; watch page and search also with Square corners and Flat | 0 under 3:1. Nothing off-palette but the mixed accent and an ad's see-through hover layer. With both switches on, only the parts named above are round. |
+| 2026-12-13 | music.youtube.com | signed out: home and search in Mocha, with and without both switches; search in Macchiato | 0 under 3:1; off-palette only see-through layers and YouTube's dimmed caption text |
+| 2026-12-13 | m.youtube.com | signed out, mobile user agent: watch page in Mocha, watch page with both switches in Latte, search in Latte | 0 under 3:1, 0 off-palette |
+| 2026-12-13 | Embedded players | youtube.com/embed, idle, in Mocha, with and without both switches | 0 under 3:1, 0 off-palette |
+| 2026-12-13 | Everything else | Studio, live chat, Shorts, channel and account pages, toasts, tooltips, the menus of YouTube Music, everything that needs an account | Compiled only, not looked at since the move to the color guide |

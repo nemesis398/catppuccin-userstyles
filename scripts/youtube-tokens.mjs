@@ -11,13 +11,102 @@
 // Grays go onto the ladder from crust to text by their contrast with the
 // theme's background, so the background itself becomes base. Hues go to their
 // palette color, every red to the accent; a tint (a hue mixed into the
-// background) stays a tint of the palette color. Alpha is kept. The output
-// only names var(--ctp-*), which the style sets per flavor.
+// background) stays a tint of the palette color. Alpha is kept. Where
+// docs/colors.md gives a part another color, its role decides (see ROLES). The
+// output only names var(--ctp-*), which the style sets per flavor.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// Tokens whose meaning the mapping can't see from their name.
-export const OVERRIDES = {};
+// Colors that docs/colors.md sets by the job of a part, where the mapping by
+// contrast and hue comes to something else. Each role lists YouTube's names
+// for the job, without their prefix (--yt-sys-color-baseline--, --ytcp- and so
+// on), and the hashed tokens that carry the same pair of values on the site
+// (read on 2026-12-13).
+const ROLES = [
+	// Menus, dialogs, sheets and what else floats.
+	["var(--ctp-base)", "raised-background menu-background dialog-background-color toast-background-color paper-dialog-background-color paper-listbox-background-color paper-menu-background-color", "518e925f61bdcb91 08a7c6c176cbc5c2"],
+	["var(--ctp-mantle)", "card-background ytd-searchbox-background"],
+	// Buttons and chips at rest, rows under the pointer, dividers.
+	["var(--ctp-surface0)", "additive-background tonal-background chip-background hover-item suggested-action badge-blue outline line-divider line-divider-solid container-border-color", "7f4f2c6d54836ce0 f3fc855af2285f5f fa3475c508f5dfef"],
+	// The same under the pointer, and what is selected.
+	["var(--ctp-surface1)", "button-chip-background-hover mono-tonal-hover chip-background-hover selected-item suggested-action-hover", "20480717de80f555 416e5931fc464589 c87f6a7f05e65fc4"],
+	["var(--ctp-surface2)", "ytd-searchbox-border-color ytd-searchbox-legacy-border-color ytd-searchbox-legacy-button-border-color ytd-searchbox-legacy-button-hover-border-color"],
+	// YouTube's blue is the color of its links, of the main buttons and of what is switched on.
+	["var(--ctp-accent)", "call-to-action call-to-action-hover call-to-action-inverse overlay-call-to-action overlay-call-to-action-hover radio-button-selected color-lightblue color-blue-1 slider-active-color enabled-send-button-color item-list-button-background-color viewer-engagement-message-endpoint-color primary-color light-primary-color dark-primary-color paper-checkbox-checked-color paper-checkbox-checked-ink-color paper-radio-button-checked-color paper-radio-button-checked-ink-color paper-toggle-button-checked-bar-color paper-toggle-button-checked-button-color paper-toggle-button-checked-ink-color paper-input-container-focus-color", "2d807bb79e75606d af7bd2f2e5a02772 617db776af0de196 374de7a0f7f6b6a4 b628117fc164ad87"],
+	["var(--ctp-on-accent)", "item-list-button-color"],
+	["var(--ctp-subtext0)", "text-secondary icon-inactive", "4a6da19e16bf221a"],
+	["var(--ctp-yt-disabled)", "text-disabled icon-disabled paper-menu-disabled-color", "7e34d5baa4ea6277"],
+	// States
+	["var(--ctp-yt-green-ink)", "text-complete themed-green overlay-green", "4d7776c28db21122 904a88c623ca27ab 231ac42975008fa5"],
+	["var(--ctp-yt-peach-ink)", "text-warning", "3f3bdb4140d3ead7"],
+	["var(--ctp-peach)", "icon-warning warning-indicator"],
+	["color-mix(in srgb, var(--ctp-green) 15%, var(--ctp-base))", "background-complete success-background badge-green", "4726c68ef6d7b08f"],
+	["color-mix(in srgb, var(--ctp-peach) 15%, var(--ctp-base))", "background-warning warning-background badge-yellow", "f0a0d1154827847f"],
+	["color-mix(in srgb, var(--ctp-red) 15%, var(--ctp-base))", "error-background-red error-background badge-red"],
+];
+const ROLE_OF = new Map(ROLES.flatMap(([color, names, hashed = ""]) => [...names.split(" "), ...hashed.split(" ").filter(Boolean).map((h) => `t${h}`)].map((n) => [n, color])));
+const PREFIX = /^--(?:yt-sys-color-baseline--|premium-yt-spec-|yt-spec-|yt-live-chat-|ytcp-|ytmusic-)?/;
+
+const SHADOW = /var\(--ctp-(?:crust|mantle|base|overlay2)\)/;
+
+export const role = (name) => ROLE_OF.get(name.replace(PREFIX, ""));
+// A shadow takes a color of its own, which Flat turns off.
+export const tokenRole = (name, value) => role(name) ?? (/shadow/.test(name) ? value?.replace(SHADOW, "var(--ctp-yt-shadow)") : value);
+
+// Blue that says something: a moderator, an age rating, plain information.
+const SEMANTIC_BLUE = /moderator|rating|info-panel(?!-login)|alert-|AlertBanner|INFO\b|analytics|chart|verified|paid-content/;
+const FLOATS = /dialog|menu|popup|dropdown|sheet|toast/i;
+const ROW_STATE = /hover|active|selected|focus|thumb|icon|button|disabled|(?<!page-)menu-renderer/i;
+// Latte's light hues need ink to be read as words; the style sets it per flavor.
+const LIGHT_HUE = /^var\(--ctp-(peach|yellow|green|teal|sky|lavender|pink)\)$/;
+
+// What lies over a picture or over a row's content has to stay see-through.
+const OVER = /overlay|ytp-|shorts|reel|scrim|feedback|interaction|ripple|LightShape|::before|::after|thumbnail|player|ytve|iv-/i;
+const TINT = /^color-mix\(in srgb, var\(--ctp-text\) (\d+)%, transparent\)$/;
+
+// The same for a literal rule, by its selector and its property. It leaves
+// its own output alone.
+export function ruleRole(selector, prop, value) {
+	if (prop.startsWith("--") && tokenRole(prop, value) !== value) return tokenRole(prop, value);
+	const part = selector.replace(/:not\([^)]*\)/g, "");
+	// A hue a little short of its solid color (#c00, #065fd4) is one shade of it.
+	let v = value.replace(/color-mix\(in srgb, (var\(--ctp-(?:accent|red|blue)\)) (\d+)%, var\(--ctp-base\)\)/g, (m, hue, share) => (share >= 45 ? hue : m));
+	if (!SEMANTIC_BLUE.test(selector)) v = v.replaceAll("var(--ctp-blue)", "var(--ctp-accent)");
+	if (/warning/i.test(selector)) v = v.replaceAll("var(--ctp-yellow)", "var(--ctp-peach)");
+	if (prop === "color" && !/icon/i.test(selector)) v = v.replace(LIGHT_HUE, "var(--ctp-yt-$1-ink)");
+	// Buttons, chips, rows and captions that YouTube tints with its text color.
+	const tint = Number(v.match(TINT)?.[1] ?? 100);
+	if (prop === "background-color" && tint <= 30 && !OVER.test(part)) v = tint <= 10 ? "var(--ctp-surface0)" : "var(--ctp-surface1)";
+	if (prop === "background-color" && v === "var(--ctp-surface0)" && FLOATS.test(selector) && !ROW_STATE.test(selector)) v = "var(--ctp-base)";
+	if (/^border-.*color$/.test(prop) && tint <= 30 && /ButtonShape|SubscribeShape/.test(part) && !OVER.test(part)) v = "var(--ctp-surface2)";
+	if (prop === "color" && tint >= 60 && tint <= 80 && !OVER.test(part)) v = "var(--ctp-subtext0)";
+	if (prop === "color" && /disabled/i.test(part)) v = v.replace(/^var\(--ctp-overlay[01]\)$/, "var(--ctp-yt-disabled)");
+	// A layer with blur is a shadow, which Flat turns off; one without is a ring.
+	if (prop === "box-shadow") v = splitLayers(v).map((l) => (/^var\(--[\w-]*shadow,/.test(l) ? l.replace(new RegExp(SHADOW, "g"), "var(--ctp-yt-shadow)") : blurred(l) ? l.replace(SHADOW, "var(--ctp-yt-shadow)") : l)).join(", ");
+	return v;
+}
+
+// The third length of a layer is its blur.
+function blurred(layer) {
+	const lengths = layer.replace(/[\w-]+\((?:[^()]|\([^()]*\))*\)/g, " ").match(/(?<![\w.-])-?[\d.]+(?:px)?(?![\w%])/g) ?? [];
+	return Number.parseFloat(lengths[2] ?? "0") > 0 && !/\binset\b/.test(layer);
+}
+
+function splitLayers(value) {
+	const layers = [""];
+	let depth = 0;
+	for (const c of value) {
+		if (c === "," && depth === 0) layers.push("");
+		else layers[layers.length - 1] += c;
+		depth += c === "(" ? 1 : c === ")" ? -1 : 0;
+	}
+	return layers.map((l) => l.trim());
+}
+
+// Words on a fill of the accent or of red take the color that reads on it.
+export function ruleText(value, background) {
+	return /^var\(--ctp-(?:accent|red)\)$/.test(background ?? "") && /^var\(--ctp-\w+\)$/.test(value) ? "var(--ctp-on-accent)" : value;
+}
 
 // Red that means live, recording, an error or a destructive action stays
 // red; every other red is the brand's and takes the accent. Token names and
@@ -135,7 +224,7 @@ function sameColor(a, b) {
 	return !!x && !!y && Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 24 && Math.abs(x[3] - y[3]) < 0.05;
 }
 
-export function renderBlock(dumps, overrides) {
+export function renderBlock(dumps, overrides = {}) {
 	const ordered = [...dumps].sort((a, b) => (b.site === "www") - (a.site === "www"));
 	const lines = ["#yt-tokens {"];
 	for (const theme of ["dark", "light"]) {
@@ -161,7 +250,7 @@ export function renderBlock(dumps, overrides) {
 				const mapTheme = named ?? (fixed ? "dark" : theme);
 				const source = fixed ? dump.dark[name] : value;
 				const background = dump.background[mapTheme] ?? DEFAULT_BACKGROUND[mapTheme];
-				const mapped = overrides[name] ?? semantic(mapToken(source, mapTheme, background), semanticValues.has(value) ? "error" : name);
+				const mapped = overrides[name] ?? tokenRole(name, semantic(mapToken(source, mapTheme, background), semanticValues.has(value) ? "error" : name));
 				if (mapped) tokens.set(name, mapped);
 			}
 		}
@@ -209,10 +298,13 @@ export function renderRules(dump) {
 		out.push(open.media ? "\t\t\t}\n\t\t}" : "\t\t}");
 		open = null;
 	};
+	const map = (r) => ruleRole(r.selector, r.prop, semantic(mapValue(r.value, "dark", dump.background), r.selector));
+	const fills = new Map(dump.rules.filter((r) => r.prop === "background-color").map((r) => [`${r.media} ${r.selector}`, map(r)]));
 	for (const r of dump.rules) {
 		if (RULES_EXCLUDE.test(r.selector)) continue;
-		const value = semantic(mapValue(r.value, "dark", dump.background), r.selector);
+		let value = map(r);
 		if (value === r.value) continue;
+		if (r.prop === "color") value = ruleText(value, fills.get(`${r.media} ${r.selector}`));
 		if (!open || open.selector !== r.selector || open.media !== r.media) {
 			close();
 			open = r;
@@ -242,7 +334,7 @@ function main(argv) {
 		return 1;
 	}
 	const dumps = files.map((f) => JSON.parse(readFileSync(f, "utf8")));
-	const block = [renderBlock(dumps.filter((d) => !d.rules), OVERRIDES), ...dumps.filter((d) => d.rules).map(renderRules)].join("\n\n");
+	const block = [renderBlock(dumps.filter((d) => !d.rules)), ...dumps.filter((d) => d.rules).map(renderRules)].join("\n\n");
 	writeFileSync(style, [...lines.slice(0, start + 1), block, ...lines.slice(end)].join("\n"));
 	console.log(`${style}: ${block.split("\n").length} lines between the markers`);
 	return 0;
