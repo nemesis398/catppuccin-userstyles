@@ -2769,6 +2769,11 @@
 		background: var(--ctp-on-accent);
 		box-shadow: inset 0 0 0 4px var(--ctp-accent);
 	}
+	/* Checked, the accent is taken, so the focus ring lies outside. */
+	.x-form-cb-checked :is(.x-form-checkbox-focus, .x-form-radio-focus):not(#ctp) {
+		outline: 1px solid var(--ctp-text);
+		outline-offset: 1px;
+	}
 	/* The same pictures in a grid or a menu, and the buttons of panels and
 	   windows, lose their blue. */
 	.x-grid-checkcolumn:not(#ctp)::after,
@@ -2851,7 +2856,9 @@
 	/* A filter that turns four given colors into @a, @b, @c and @d and the rest
 	   along with them. @m is the inverse of the matrix whose rows are the four
 	   given colors (red, green, blue from 0 to 1, then 1). ExtJS draws the
-	   outline of an area 20% darker than its fill, so the outlines count too:
+	   outline of an area 20% darker than its fill. Four colors are all that one
+	   matrix can hit, so the thin outlines that are not listed end up off the
+	   palette. The memory chart lists the one of Available, the palest line:
 	     usage     #94ae0a #115fa6 #c4c0c0, outline #424e04  ctp-allow: Proxmox's
 	     memory    #94ae0a #115fa6 #24ad9a, outline #6a7e07  ctp-allow: Proxmox's
 	     pressure  #ffd13e #a61120, their outlines #d7a400 #49080e  ctp-allow: Proxmox's */

@@ -16995,12 +16995,25 @@
 	thead[class*="stickyHead__"]:not(#ctp) {
 		background-color: var(--ctp-mantle);
 	}
+	header[class^="unifi-portal-"] button[class^="unifi-portal-"]:not(#ctp) {
+		&:hover {
+			background-color: var(--ctp-surface0);
+		}
+		&:is([aria-expanded="true"], [aria-current="page"]) {
+			background-color: var(--ctp-surface1);
+		}
+	}
 	nav[class*="nav-vertical__"]:not(#ctp),
 	nav[class*="nav-vertical__"] ul:not(#ctp) {
 		background-color: var(--ctp-crust);
 	}
-	li[class*="navItem__"][class*="active__"]:not(#ctp)::before {
-		background-color: var(--ctp-surface1);
+	li[class*="navItem__"][class*="active__"]:not(#ctp, [class*="disabled__"]) {
+		&, & [class*="icon__"] {
+			color: var(--ctp-text);
+		}
+		&::before {
+			background-color: var(--ctp-surface1);
+		}
 	}
 	/* The selected row: UniFi tints it with the accent. */
 	tr[class*="row-active__"]:not(#ctp),
@@ -17029,28 +17042,35 @@
 		background-color: var(--ctp-mantle);
 	}
 	/* The buttons on the map of the topology */
-	[class*="group__"][class*="vertical__"]:not(#ctp) {
+	[class*="group__"][class*="vertical__"]:has(> button):not(#ctp) {
 		background-color: var(--ctp-mantle);
 	}
 	/* Lists and menus of the newer components and of the header: base with the
-	   accent frame. */
+	   accent frame. It lies where the shadow of the older ones draws theirs, so
+	   none gets two. */
 	[class*="popover__"]:not(#ctp, [class*="tooltip" i]),
 	.react-aria-Popover > [class^="unifi-portal-"]:not(#ctp) {
 		background-color: var(--ctp-base);
 		outline: 1px solid var(--ctp-accent);
-		outline-offset: -1px;
+		outline-offset: 0;
 	}
 	/* Their buttons with an outline: quiet, like every button that is not the
 	   main one. */
 	button[class*="fillColor-transparent"][class*="borderColor-emphasis__"]:not(#ctp) {
 		background-color: var(--ctp-surface0);
 		border-color: var(--ctp-surface2);
-		&:hover {
-			background-color: var(--ctp-surface1);
+		&:is(:disabled, [data-disabled]) {
+			color: var(--ctp-disabled);
+		}
+		&:not(:disabled, [data-disabled]) {
+			color: var(--ctp-text);
+			&:hover {
+				background-color: var(--ctp-surface1);
+			}
 		}
 	}
-	/* Their fields */
-	[class*="inputContainer__"][class*="primary__"]:not(#ctp) {
+	/* Their fields. One with an error keeps its red frame. */
+	[class*="inputContainer__"][class*="primary__"]:not(#ctp, [class*="invalid" i], [data-invalid]) {
 		background-color: var(--ctp-mantle);
 		outline: 1px solid var(--ctp-surface2);
 		outline-offset: -1px;

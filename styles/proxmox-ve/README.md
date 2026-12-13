@@ -29,7 +29,7 @@ Two settings, both off by default.
 
 ## Known gaps
 
-- The filter over the usage charts knows the series colors of Proxmox VE 9.2. If a release changes them, the charts get colors between those of the palette. The areas are see-through, so they look darker than the legend.
+- The filter over the usage charts knows the series colors of Proxmox VE 9.2. If a release changes them, the charts get colors between those of the palette. The areas are see-through, so they look darker than the legend, and the thin outlines in the memory chart are not colors of the palette.
 - Tags with a color of your own keep it.
 - The console (noVNC and xterm.js) keeps its own colors.
 - The three buttons in the header (Documentation, Create VM, Create CT) and the user menu are blue buttons in Proxmox, so they are accent fills.
@@ -42,7 +42,7 @@ Two settings, both off by default.
 |---|---|---|---|
 | 2026-10-29 | 9.2.21 | datacenter search grid, node summary, container summary, storage summary, permissions, the Create VM wizard, the task viewer, a context menu, the task list | No color outside the active flavor's palette on any visible element apart from the gaps above and the accent's hover shade, and no text below 3:1 contrast. Mocha, Frappé and Macchiato with Proxmox Dark, Latte with the Light theme. |
 | 2026-12-13 | 9.2.21 | the login page, with its window, fields, buttons, the resource tree, the task tabs and the table head behind it; a menu, a tip, a message box and a loading box opened from the page, and a row, a column head and a menu item set to their hover and selected states | The colors of the guide and no text below 3:1 in Mocha and in Latte (also with the accent Yellow), and nothing round and no shadow left with both switches on. Only compiled, not seen: everything behind the login (grids with data, the node and guest summaries, wizards, the task viewer, charts, the warning and error rows, which were only tried on a made-up element), Frappé, Macchiato and Proxmox Dark with the Light Flavor, and the dialog of a warning, which has the accent frame and not peach. |
-| 2026-12-13 (fix) | the login page with the real stylesheet: the header with the logo and the resource tree, with its row set to its hover state | The header and the tree are mantle and the hovered row surface0, in Mocha and in Latte, with both switches on and off. Only compiled: the selected row, and the date picker, whose hovered day is now surface0 and selected day surface1 in Proxmox Dark. |
+| 2026-12-13 (fix) | 9.2.21 | the login page with the real stylesheet: the header with the logo and the resource tree, with its row set to its hover state | The header and the tree are mantle and the hovered row surface0, in Mocha and in Latte, with both switches on and off. Only compiled: the selected row, and the date picker, whose hovered day is now surface0 and selected day surface1 in Proxmox Dark. |
 | 2026-12-13 (signed in) | 9.2.27 | datacenter summary, node search, summary with all charts and ZFS, container summary and options, the user menu, the Create VM wizard, an edit dialog | In Mocha with Square corners: every surface and icon on the palette after the fixes of this day (charts, tags, check boxes, icons of menus and windows). The rules were tried in the page before they went into the style. Not seen: these pages in Latte, where only the login page was checked, and the warning and error rows of every list. |
 
 No screenshots, because the host it was checked on is private.
