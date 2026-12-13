@@ -16,7 +16,7 @@ Proxmox VE has no color variables. The style repeats every rule of Proxmox's sty
 
 ## Colors
 
-Which color a part gets follows the [color guide](../../docs/colors.md). What differs from Proxmox: the page, windows and menus are base, and the tree, toolbars, table heads and fields are mantle. Windows, menus, lists that drop down and the loading box have an accent frame. Rows are surface0 under the pointer and surface1 when selected, where Proxmox tints them with the accent. The active tab has an accent line and accent text instead of a fill. The buttons of the toolbars rest on surface0. Proxmox's blue buttons stay the accent, because the page does not tell a main button from the others.
+Which color a part gets follows the [color guide](../../docs/colors.md). What differs from Proxmox: the page, windows and menus are base, and the header with the logo, the resource tree, toolbars, table heads and fields are mantle. Windows, menus, lists that drop down and the loading box have an accent frame. Rows are surface0 under the pointer and surface1 when selected, where Proxmox tints them with the accent. The active tab has an accent line and accent text instead of a fill. The buttons of the toolbars rest on surface0. Proxmox's blue buttons stay the accent, because the page does not tell a main button from the others.
 
 ## Square corners and Flat
 
@@ -40,5 +40,7 @@ Two settings, both off by default.
 |---|---|---|---|
 | 2026-10-29 | 9.2.21 | datacenter search grid, node summary, container summary, storage summary, permissions, the Create VM wizard, the task viewer, a context menu, the task list | No color outside the active flavor's palette on any visible element apart from the gaps above and the accent's hover shade, and no text below 3:1 contrast. Mocha, Frappé and Macchiato with Proxmox Dark, Latte with the Light theme. |
 | 2026-12-13 | 9.2.21 | the login page, with its window, fields, buttons, the resource tree, the task tabs and the table head behind it; a menu, a tip, a message box and a loading box opened from the page, and a row, a column head and a menu item set to their hover and selected states | The colors of the guide and no text below 3:1 in Mocha and in Latte (also with the accent Yellow), and nothing round and no shadow left with both switches on. Only compiled, not seen: everything behind the login (grids with data, the node and guest summaries, wizards, the task viewer, charts, the warning and error rows, which were only tried on a made-up element), Frappé, Macchiato and Proxmox Dark with the Light Flavor, and the dialog of a warning, which has the accent frame and not peach. |
+
+| 2026-12-13 (fix) | the login page with the real stylesheet: the header with the logo and the resource tree, with its row set to its hover state | The header and the tree are mantle and the hovered row surface0, in Mocha and in Latte, with both switches on and off. Only compiled: the selected row, and the date picker, whose hovered day is now surface0 and selected day surface1 in Proxmox Dark. |
 
 No screenshots, because the host it was checked on is private.

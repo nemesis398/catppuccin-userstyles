@@ -2220,12 +2220,23 @@
 		filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ctp-crust) 40%, transparent));
 	}
 
-	/* What floats gets an accent frame: the popover and the toast. It is an
-	   outline, so that nothing moves. The tooltip is mantle with a faint one. */
-	:is(.h-popover, .sales-toast--neutral):not(#ctp) {
+	/* What floats is base with an accent frame: the popover, the toast, the
+	   action menu, the date picker and whatever the page marks as a menu, a
+	   list box or a dialog. It is an outline, so that nothing moves and Flat
+	   keeps it. The action menu is a full-width sheet on a phone, with a
+	   backdrop of its own, so it only gets the frame from 768px up. The
+	   tooltip is mantle with a faint one. */
+	:is(.h-popover, .sales-toast--neutral, .dp__menu:not(.dp__menu_inline), [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]):not(#ctp) {
 		background-color: var(--ctp-base);
 		outline: 1px solid var(--ctp-accent);
 		outline-offset: -1px;
+	}
+	@media only screen and (min-width: 768px) {
+		.h-action-menu__list:not(#ctp) {
+			background-color: var(--ctp-base);
+			outline: 1px solid var(--ctp-accent);
+			outline-offset: -1px;
+		}
 	}
 	.h-guidance-tooltip--floating:not(#ctp) {
 		background-color: var(--ctp-mantle);

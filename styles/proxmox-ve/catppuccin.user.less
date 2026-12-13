@@ -2665,6 +2665,24 @@
 		border-color: var(--ctp-accent);
 	}
 
+	/* The resource tree is the sidebar and the header carries the logo, so both
+	   are mantle. The ids are numbered by ExtJS, so match the prefix. A row
+	   keeps its hover and selected colors. :not(#ctp) outranks the rules that
+	   Proxmox Dark sets under its own prefix. */
+	.x-plain.x-border-item:has(a[id^="proxmoxLogoSvg"]):not(#ctp),
+	[id^="pveResourceTree-"]:not(#ctp),
+	[id^="pveResourceTree-"][id$="-body"]:not(#ctp),
+	[id^="pveResourceTree-"] .x-grid-item:not(#ctp),
+	[id^="pveResourceTree-"] .x-grid-item-alt:not(#ctp) {
+		background-color: var(--ctp-mantle);
+	}
+	[id^="pveResourceTree-"] .x-grid-item.x-grid-item-over:not(#ctp) {
+		background-color: var(--ctp-surface0);
+	}
+	[id^="pveResourceTree-"] .x-grid-item.x-grid-item-selected:not(#ctp) {
+		background-color: var(--ctp-surface1);
+	}
+
 	/* The active tab is marked with an accent line and accent text, not filled. */
 	.x-tab-active.x-tab-default-top {
 		box-shadow: inset 0 -2px 0 var(--ctp-accent);
@@ -3427,8 +3445,12 @@
 		.x-monthpicker-item a.x-monthpicker-selected,
 		a.x-monthpicker-item-inner:hover,
 		div.x-datepicker-date:hover {
-			background-color: var(--ctp-surface2);
+			background-color: var(--ctp-surface0);
 			color: var(--ctp-text);
+		}
+		.x-datepicker-selected div.x-datepicker-date,
+		.x-monthpicker-item a.x-monthpicker-selected {
+			background-color: var(--ctp-surface1);
 		}
 		.x-datepicker-disabled .x-datepicker-date {
 			background-color: var(--ctp-mantle);

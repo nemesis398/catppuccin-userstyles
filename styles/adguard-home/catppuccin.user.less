@@ -4702,7 +4702,12 @@
 	.ReactTable .-pagination input,
 	.ReactTable .-pagination select {
 		color: var(--rt-nodata-color);
-		background-color: var(--rt-nodata-bgcolor);
+		background-color: var(--ctp-mantle);
+		border-color: var(--ctp-surface2);
+	}
+	.ReactTable .-pagination input:focus,
+	.ReactTable .-pagination select:focus {
+		border-color: var(--ctp-accent);
 	}
 	[data-theme="dark"] .ReactTable .rt-table::-webkit-scrollbar-track {
 		background-color: var(--card-bgcolor);
@@ -4842,8 +4847,8 @@
 		color: var(--btn-success-bgcolor);
 	}
 	.nav-tabs .nav-link.active:hover {
-		border-color: var(--ctp-green);
-		color: var(--ctp-green-ink);
+		border-color: var(--btn-success-bgcolor);
+		color: var(--btn-success-bgcolor);
 	}
 	.nav-icon {
 		stroke: var(--ctp-overlay1);
@@ -4854,7 +4859,7 @@
 	}
 	.nav-tabs .nav-link.active:hover .nav-icon,
 	.nav-tabs .nav-item.show:hover .nav-icon {
-		stroke: var(--ctp-green);
+		stroke: var(--green-74);
 	}
 	.mobile-menu {
 		background-color: var(--header-bgcolor);
