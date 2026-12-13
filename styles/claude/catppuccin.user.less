@@ -2,7 +2,7 @@
 @name Claude Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/claude
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/claude
-@version 2026.12.02
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/claude/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for Claude and Claude Design. Follows Claude's appearance setting (Light, Dark, System).
@@ -13,6 +13,8 @@
 @var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
 @var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -50,6 +52,8 @@
  * Appearance): Dark uses your Dark Flavor, Light your Light Flavor, and
  * System follows your OS.
  *
+ * Which color a part gets follows docs/colors.md in this repository.
+ *
  * Structure and the code-block colors are derived from catppuccin/userstyles,
  * styles/claude (MIT, (c) Catppuccin Org).
  */
@@ -65,6 +69,8 @@
 	}
 	#claude.design(dark; light; @darkFlavor; dark);
 	#claude.design(light; dark; @lightFlavor; light);
+	#claude.square(@squareCorners);
+	#claude.flat(@flat);
 }
 
 /* The mixins live in a namespace outside @-moz-document. Mixins return
@@ -84,7 +90,12 @@
 		@red-hover: lighten(@red, @hv);
 		@red-active: lighten(@red, @hv2);
 		@green-hover: lighten(@green, @hv);
-		@yellow-hover: lighten(@yellow, @hv);
+		@peach-hover: lighten(@peach, @hv);
+		/* Faint text, and hues as text: Latte's own are too light to read. */
+		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
+		@disabled: if(@flavor = latte, @overlay2, @overlay0);
+		@green-ink: if(@flavor = latte, mix(@text, @green, 45%), @green);
+		@peach-ink: if(@flavor = latte, mix(@text, @peach, 45%), @peach);
 		@blue-hover: lighten(@blue, @hv);
 		@blue-active: lighten(@blue, @hv2);
 		@lavender-hover: lighten(@lavender, @hv);
@@ -216,11 +227,11 @@
 		--cds-role-success-700: mix(@green, @base, 45%);
 		--cds-role-success-800: mix(@green, @base, 20%);
 		--cds-role-success-on: @on-accent;
-		--cds-role-warning-200: @yellow;
-		--cds-role-warning-250: @yellow-hover;
-		--cds-role-warning-300: @yellow;
-		--cds-role-warning-700: mix(@yellow, @base, 45%);
-		--cds-role-warning-800: mix(@yellow, @base, 20%);
+		--cds-role-warning-200: @peach;
+		--cds-role-warning-250: @peach-hover;
+		--cds-role-warning-300: @peach;
+		--cds-role-warning-700: mix(@peach, @base, 45%);
+		--cds-role-warning-800: mix(@peach, @base, 20%);
 		--cds-role-warning-on: @on-accent;
 		#claude.hsl(--cds-hsl-red-200; @red);
 		#claude.hsl(--cds-hsl-red-350; @red);
@@ -265,29 +276,32 @@
 		#claude.tint-all(8%, 10%, 12%, 14%, 16%, 18%, 20%, 22%, 25%, 28%, 32%, 38%, 45%, 60%, 80%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%;);
 	}
 
-	/* Fizzy-lake color tokens. Surfaces follow catppuccin/userstyles: page on
-	   base, sidebar on mantle, raised elements on surface0. Borders and
-	   translucent fills are text at Claude's own alpha. */
+	/* Fizzy-lake color tokens. The page and menus are base, the sidebar is
+	   mantle, buttons are surface0. Rows take surface0 under the pointer and
+	   surface1 when selected. Borders are text at Claude's own alpha. */
 	.fizzy() {
 		--cds-surface-1: @base;
 		--cds-surface-2: @mantle;
 		--cds-surface-3: @surface0;
-		--cds-surface-popover: @surface0;
+		--cds-surface-popover: @base;
+		--cds-segmented-control-thumb: @surface1;
+		--cds-tooltip-bg: @mantle;
 		--cds-surface-sidebar: @mantle;
 		--cds-fizzy-lake-color-sidebar: @mantle;
 		--cds-fizzy-lake-color-card-hover: @surface0;
 
 		--cds-text-primary: @text;
 		--cds-text-secondary: @subtext0;
-		--cds-text-muted: @overlay1;
+		--cds-text-muted: @placeholder;
+		--cds-text-placeholder: @placeholder;
 		--cds-text-stays-secondary: @subtext0;
-		--cds-text-button-disabled: @overlay0;
-		--cds-text-button-icon-disabled: @overlay0;
+		--cds-text-button-disabled: @disabled;
+		--cds-text-button-icon-disabled: @disabled;
 		--cds-fizzy-lake-color-secondary: @subtext0;
 		--cds-fizzy-lake-color-plain-secondary: @subtext0;
 		--cds-fizzy-lake-color-plain-muted: @subtext0;
 		--cds-fizzy-lake-color-tertiary: @overlay1;
-		--cds-fizzy-lake-color-icon-only-disabled: @overlay0;
+		--cds-fizzy-lake-color-icon-only-disabled: @disabled;
 
 		/* The ink that borders and washes are mixed from */
 		--cds-wash-ink: @text;
@@ -297,34 +311,35 @@
 		--cds-fizzy-lake-color-composer-ring: fade(@text, 8%);
 		--cds-fizzy-lake-color-banner-line: fade(@text, 20%);
 		--cds-fizzy-lake-color-message-line: fade(@text, 10%);
-		--cds-fizzy-lake-color-selected-hover: fade(@text, 22%);
+		--cds-fizzy-lake-color-selected-hover: @surface1;
 		--cds-fizzy-lake-color-card-link: fade(@text, 3%);
 		--cds-fizzy-lake-color-card-link-hover: fade(@text, 5%);
 		--cds-fizzy-lake-color-card-link-pressed: fade(@text, 7.5%);
-		--cds-fill-secondary: fade(@text, 15%);
-		--cds-fill-secondary-hover: fade(@text, 22%);
+		--cds-fill-secondary: @surface0;
+		--cds-fill-secondary-hover: @surface1;
 		--cds-fill-secondary-layer: fade(@text, 7.5%);
-		--cds-fill-ghost-hover: fade(@text, 7.5%);
-		--cds-fill-ghost-selected: fade(@text, 15%);
+		--cds-fill-ghost-hover: @surface0;
+		--cds-fill-ghost-selected: @surface1;
 		/* The same two as color-mix() arguments, "color weight" */
-		--cds-fill-ghost-hover--mix: ~"@{text} 7.5%";
-		--cds-fill-ghost-selected--mix: ~"@{text} 15%";
-		--cds-fill-button-ghost-hover: fade(@text, 7.5%);
+		--cds-fill-ghost-hover--mix: ~"@{surface0} 100%";
+		--cds-fill-ghost-selected--mix: ~"@{surface1} 100%";
+		--cds-fill-button-ghost-hover: @surface0;
 		--cds-fill-button-layer: fade(@text, 7.5%);
 		--cds-fill-disabled: fade(@text, 5%);
-		--cds-bg-neutral-hover: fade(@text, 7.5%);
+		--cds-bg-neutral-hover: @surface0;
 
 		/* Solid fills. Pastel fills need dark ink, Latte fills light ink. */
-		--cds-fill-primary: @text;
-		--cds-fill-primary-hover: @subtext1;
-		--cds-on-primary: @base;
+		--cds-fill-primary: @accent;
+		--cds-fill-primary-hover: @accent-hover;
+		--cds-on-primary: @on-accent;
+		--cds-fill-brand-icon-only: @accent;
 		--cds-fill-accent-hover: @accent-hover;
 		--cds-fill-danger: @red;
 		--cds-fill-danger-hover: @red-hover;
 		--cds-fill-success: @green;
 		--cds-fill-success-hover: @green-hover;
-		--cds-fill-warning: @yellow;
-		--cds-fill-warning-hover: @yellow-hover;
+		--cds-fill-warning: @peach;
+		--cds-fill-warning-hover: @peach-hover;
 		--cds-fill-pro: @lavender;
 		--cds-fill-pro-hover: @lavender-hover;
 		--cds-fill-tint-red: @red;
@@ -338,17 +353,17 @@
 
 		/* Status text, borders and backgrounds */
 		--cds-text-danger: @red;
-		--cds-text-success: @green;
-		--cds-text-warning: @yellow;
+		--cds-text-success: @green-ink;
+		--cds-text-warning: @peach-ink;
 		--cds-text-pro: @lavender;
 		--cds-border-danger: fade(@red, 22%);
 		--cds-border-success: fade(@green, 22%);
-		--cds-border-warning: fade(@yellow, 15%);
+		--cds-border-warning: fade(@peach, 22%);
 		--cds-border-pro: fade(@lavender, 22%);
-		--cds-bg-danger: fade(@red, 12%);
+		--cds-bg-danger: fade(@red, 15%);
 		--cds-bg-danger-layer: fade(@red, 6%);
-		--cds-bg-success: fade(@green, 12%);
-		--cds-bg-warning: fade(@yellow, 8%);
+		--cds-bg-success: fade(@green, 15%);
+		--cds-bg-warning: fade(@peach, 15%);
 		--cds-bg-pro: fade(@lavender, 12%);
 
 		/* Tints (tags, badges, highlights) */
@@ -420,7 +435,8 @@
 			--cds-surface-1: @base;
 			--cds-text-primary: @text;
 			--cds-text-secondary: @subtext0;
-			--cds-text-muted: @overlay1;
+			--cds-text-muted: @placeholder;
+			--cds-text-placeholder: @placeholder;
 			--muted-as-secondary: @subtext0;
 			color: @text;
 		}
@@ -453,13 +469,16 @@
 		}
 
 		html[data-mode="@{m}"] ::selection {
-			background-color: fade(@accent, 30%);
+			background-color: @accent;
+			color: @on-accent;
 		}
 
 		/* Logo, if it still uses the hard-coded clay class */
 		html[data-mode="@{m}"] div.text-\[\#D97757\] { // ctp-allow: Claude's class name
 			color: @accent !important;
 		}
+
+		#claude.parts(~'html[data-mode="@{m}"]');
 
 		/* Letter avatars put gray-0 ink on a solid tint step (bg-orange-450).
 		   gray-0 is white in Claude and near text here, which a pastel fill
@@ -470,6 +489,91 @@
 		}
 
 		#claude.code(~'[data-mode="@{m}"]');
+	}
+
+	/* Parts that need more than a token. @root carries the mode. */
+	.parts(@root) {
+		/* The message box shares its token with menus. It is a text field.
+		   The second selector is the box the page shell shows while loading. */
+		@{root} [data-cds="ChatComposer"],
+		@{root} .rounded-composer.bg-surface-popover {
+			--cds-surface-popover: @mantle;
+		}
+		@{root} [data-cds="ChatComposer"] [role="presentation"]:has([data-cds="ChatComposerEditor"]),
+		@{root} .rounded-composer.bg-surface-popover {
+			--ring: inset 0 0 0 1px @surface2;
+			&:focus-within {
+				--ring: inset 0 0 0 1px @accent;
+			}
+		}
+		@{root} .rounded-composer.bg-surface-popover {
+			box-shadow: ~"var(--ring)";
+		}
+
+		/* What floats gets an accent frame: menus draw theirs as a ring in
+		   the shadow, dialogs as a border. */
+		@{root} .bg-surface-popover.shadow-panel {
+			--cds-ring-color: @accent;
+		}
+		@{root} .bg-surface-popover.shadow-2xl {
+			border: 1px solid @accent;
+		}
+
+		/* A selected row keeps its color under the pointer. */
+		@{root} .sb-row:is([aria-current], [data-chosen="true"]):hover {
+			background-image: none;
+		}
+
+		/* Tooltips, which Claude draws near black in both modes. */
+		@{root} [role="tooltip"] {
+			background: @mantle;
+			box-shadow: inset 0 0 0 1px @surface0;
+			color: @text;
+			> kbd {
+				color: @subtext0;
+			}
+		}
+
+		/* The spark beside the greeting. */
+		@{root} [class*="--greeting-spark-gap"] svg path {
+			fill: @accent;
+		}
+	}
+
+	/* Round stays what says something by being round: people's avatars,
+	   status dots, radio buttons, the knob of a switch. LanguageTool draws
+	   its own widgets into the page; they are not Claude's. */
+	.square(@on) when (@on = 1) {
+		*:not([data-cds="Avatar"], [data-cds="Avatar"] *, [data-testid="user-menu-button"] b, .sb-dot, [data-cds="Switch"] *, [data-cds="Spinner"], [data-cds="Pulse"], [type="radio"], [class^="lt-"]),
+		*:not([data-cds="Avatar"], [data-cds="Switch"] *, [data-cds="Pulse"], [class^="lt-"])::before,
+		*:not([data-cds="Avatar"], [data-cds="Switch"] *, [data-cds="Pulse"], [class^="lt-"])::after {
+			border-radius: 0 !important;
+		}
+	}
+
+	/* Frames and focus rings are box shadows too, so only the colors of the
+	   real shadows go, not the property. */
+	.flat(@on) when (@on = 1) {
+		html .cds-root.cds-root, html.cds-root.cds-root {
+			--cds-shadow-color: transparent !important;
+			--cds-shadow-sm: 0 0 transparent !important;
+			--cds-shadow-md: 0 0 transparent !important;
+			--cds-shadow-lg: 0 0 transparent !important;
+			--cds-shadow-popover: 0 0 transparent !important;
+		}
+		[class*="shadow-"]:not([class*="shadow-[inset_0_0_0_"], [class*="shadow-[0_0_0_"]) {
+			--tw-shadow-color: transparent !important;
+		}
+		[data-cds="ChatComposer"] [role="presentation"]:has([data-cds="ChatComposerEditor"]) {
+			box-shadow: ~"var(--ring)" !important;
+		}
+		*, *::before, *::after {
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
+		[class] > header::before {
+			background: var(--ground, transparent) !important;
+		}
 	}
 
 	/* Claude Design: html[data-theme] instead of data-mode */
@@ -495,7 +599,8 @@
 			--cds-on-brand: @on-accent;
 		}
 		html[data-theme="@{t}"] ::selection {
-			background-color: fade(@accent, 30%);
+			background-color: @accent;
+			color: @on-accent;
 		}
 
 		/* App chrome. Claude declares these on [data-theme] (0,1,0);
