@@ -2,7 +2,7 @@
 @name AdGuard Home Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/adguard-home
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/adguard-home
-@version 2026.12.13
+@version 2026.12.13.1
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/adguard-home/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for the AdGuard Home web interface. Set your instances' addresses under URLs.
@@ -4831,16 +4831,16 @@
 		background-color: var(--btn-success-bgcolor);
 	}
 	.dropdown-protection {
-		border-color: var(--ctp-overlay0) var(--ctp-overlay0) var(--ctp-overlay0) currentcolor;
+		border-color: var(--ctp-surface2) var(--ctp-surface2) var(--ctp-surface2) currentcolor;
 	}
 	.dropdown-protection__toggle {
-		background-color: var(--ctp-overlay2);
+		background-color: var(--ctp-surface0);
 	}
 	.dropdown-protection__toggle:hover {
-		background-color: var(--ctp-overlay2);
+		background-color: var(--ctp-surface1);
 	}
 	.dropdown-protection__toggle .nav-icon {
-		color: var(--white);
+		color: var(--ctp-text);
 	}
 	.nav-tabs .nav-link.active {
 		border-color: var(--btn-success-bgcolor);
@@ -5224,6 +5224,7 @@
 		 dialog have a border, so the border takes the color; the rest is
 		 framed by an outline, which does not move the layout. */
 	.dropdown-menu,
+	[data-theme="dark"] .dropdown-menu,
 	.modal-content,
 	.popover {
 		border-color: var(--ctp-accent);
@@ -5339,6 +5340,36 @@
 	.chip,
 	.tag-light {
 		background-color: var(--ctp-surface0);
+	}
+
+	/* The gray and the outlined buttons are the quiet ones, so they rest on
+	   surface0 as well. What deletes keeps its red. */
+	:is(.btn-gray, .btn-outline-primary, .btn-outline-secondary):not(#ctp) {
+		color: var(--ctp-text);
+		background-color: var(--ctp-surface0);
+		border-color: var(--ctp-surface2);
+		&:hover,
+		&:active,
+		&.active {
+			color: var(--ctp-text);
+			background-color: var(--ctp-surface1);
+			border-color: var(--ctp-surface2);
+		}
+		&:disabled,
+		&.disabled {
+			color: var(--ctp-disabled);
+			background-color: var(--ctp-surface0);
+		}
+	}
+
+	/* A checked box is the accent. The check mark is a picture of AdGuard's. */
+	.checkbox__input:checked + .checkbox__label::before {
+		background-color: var(--ctp-accent);
+	}
+
+	/* AdGuard's dark theme inverts these, which turned surface0 into beige. */
+	[data-theme="dark"] :is(.ReactTable .-pagination .-btn, .tab__control, .select__multi-value__remove svg) {
+		filter: none;
 	}
 
 	#agh.square(@squareCorners);
