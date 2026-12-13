@@ -13,8 +13,9 @@
 @var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
 @var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
-@var checkbox squareCorners "Square corners" 0
 @var text urls "URLs of your own Element instances" "localhost\:8080"
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -58,7 +59,8 @@
 	}
 
 	::selection {
-		background-color: color-mix(in srgb, var(--ctp-accent) 30%, transparent);
+		background-color: var(--ctp-accent);
+		color: var(--ctp-on-accent);
 	}
 	body, body * {
 		scrollbar-color: var(--ctp-surface2) transparent;
@@ -69,11 +71,64 @@
 	:focus-visible {
 		outline-color: var(--ctp-accent);
 	}
-	.mx_Field:not(.mx_Field_valid, .mx_Field_invalid):focus-within {
+
+	/* Text fields. A floating label sits on the frame, half on the page and
+	   half in the field, so it takes both colors. */
+	.mx_Field :is(input, select, textarea),
+	[class*="_control_"]:not([readonly], [type="checkbox"], [type="radio"]),
+	[class*="_control_"]:not([readonly]) ~ [class*="_digit_"]:not([data-selected]),
+	[class*="_search_"]:has(> input),
+	[class*="_container_"] > [class*="_trigger-button_"],
+	.mx_CreateRoomDialog_input,
+	.mx_TextInputDialog_input,
+	.mx_SetEmailDialog_email_input,
+	.mx_AutocompleteInput_editor,
+	.mx_ConfirmUserActionDialog_reasonField,
+	:is(.mx_DeclineAndBlockInviteDialog, .mx_ReportRoomDialog) textarea,
+	.mx_EditMessageComposer .mx_BasicMessageComposer_input,
+	.mx_EditWysiwygComposer .mx_WysiwygComposer_Editor_content {
+		background-color: var(--ctp-mantle);
+	}
+	.mx_Field:not(.mx_Field_valid, .mx_Field_invalid),
+	[class*="_control_"]:not([readonly], [data-invalid], :focus, [type="checkbox"], [type="radio"]),
+	[class*="_control_"]:not([readonly], [data-invalid], :focus) ~ [class*="_digit_"],
+	[class*="_search_"]:has(> input),
+	[class*="_container_"]:not([aria-invalid="true"]) > [class*="_trigger-button_"],
+	.mx_CreateRoomDialog_input,
+	.mx_TextInputDialog_input,
+	.mx_SetEmailDialog_email_input,
+	.mx_AutocompleteInput_editor,
+	:is(.mx_DeclineAndBlockInviteDialog, .mx_ReportRoomDialog) textarea,
+	.mx_SendWysiwygComposer .mx_WysiwygComposer_Editor {
+		border-color: var(--ctp-surface2);
+	}
+	.mx_Field:not(.mx_Field_valid, .mx_Field_invalid):focus-within,
+	[class*="_search_"]:has(> input):focus-within,
+	[class*="_container_"]:not([aria-invalid="true"]) > [class*="_trigger-button_"]:focus,
+	:is(.mx_CreateRoomDialog_input, .mx_TextInputDialog_input, .mx_SetEmailDialog_email_input):focus,
+	.mx_AutocompleteInput_editor:focus-within,
+	.mx_SendWysiwygComposer.mx_SendWysiwygComposer-focused .mx_WysiwygComposer_Editor,
+	.mx_EditWysiwygComposer .mx_WysiwygComposer_Editor_content:focus {
 		border-color: var(--ctp-accent);
-		label {
-			color: var(--cpd-color-text-action-accent);
-		}
+	}
+	.mx_Field :is(input, textarea):is(:focus, :not(:placeholder-shown)) + label,
+	.mx_Field select + label,
+	.mx_Field_labelAlwaysTopLeft label {
+		background: linear-gradient(var(--cpd-color-bg-canvas-default) 50%, var(--ctp-mantle) 50%);
+	}
+	/* Element hides the placeholder of an .mx_Field behind its label. */
+	:is(input, textarea):not(.mx_Field *)::placeholder,
+	.mx_Field :is(input, textarea):placeholder-shown:focus::placeholder,
+	.mx_Field.mx_Field_placeholderIsHint input::placeholder,
+	.mx_BasicMessageComposer .mx_BasicMessageComposer_inputEmpty > :first-child::before,
+	.mx_WysiwygComposer_Editor_container .mx_WysiwygComposer_Editor_content_placeholder::before {
+		color: var(--ctp-placeholder);
+	}
+
+	/* Links, also the buttons that Element draws as one. */
+	a[class*="_link_"][data-kind="primary"],
+	.mx_AccessibleButton:is(.mx_AccessibleButton_kind_link, .mx_AccessibleButton_kind_link_inline, .mx_AccessibleButton_kind_link_sm):not(.mx_AccessibleButton_disabled) {
+		color: var(--ctp-accent);
 	}
 
 	/* Faded to 30 to 50 % by Element, which is too faint to read. */
@@ -96,31 +151,129 @@
 		#element.alias(green; success);
 	}
 
-	/* The panels, from the outside in: crust, mantle, base. */
+	/* The panels, from the outside in: crust, mantle, base. Cards and hovered
+	   rows on a mantle panel would vanish in mantle, so they go one up. */
 	.mx_SpacePanel {
 		background-color: var(--ctp-crust);
+		border-color: transparent;
+		--activeBackground-color: var(--ctp-surface1);
 		--activeBorder-color: var(--ctp-accent);
+		.mx_SpaceButton:not(.mx_SpaceButton_new) .mx_SpaceButton_icon {
+			background-color: var(--ctp-surface0);
+		}
 	}
-	.mx_LeftPanel, .mx_LeftPanel .mx_LeftPanel_roomListContainer, .mx_RoomListPanel {
+	.mx_LeftPanel, .mx_LeftPanel .mx_LeftPanel_roomListContainer, .mx_RoomListPanel, .mx_RightPanel {
 		--cpd-color-bg-canvas-default: var(--ctp-mantle);
+		--cpd-color-bg-action-secondary-rest: var(--ctp-mantle);
+		--cpd-color-bg-subtle-secondary: var(--ctp-surface0);
+		background-color: var(--ctp-mantle);
+	}
+	/* Only tokens here: the header has a hover color of its own. */
+	.mx_RoomHeader, .mx_MessageComposer {
+		--cpd-color-bg-canvas-default: var(--ctp-mantle);
+	}
+	.mx_MessageComposer {
+		background-color: var(--ctp-mantle);
+	}
+	.mx_RightPanel, .mx_RoomHeader {
+		border-color: transparent;
+	}
+	/* These show messages, so below their header they are a page. */
+	.mx_RightPanel :is(.mx_ThreadView, .mx_TimelineCard, .mx_PinnedMessagesCard) {
+		--cpd-color-bg-canvas-default: var(--ctp-base);
+		--cpd-color-bg-action-secondary-rest: var(--ctp-base);
+		--cpd-color-bg-subtle-secondary: var(--ctp-mantle);
+		background-color: var(--ctp-base);
+		> .mx_BaseCard_header {
+			--cpd-color-bg-canvas-default: var(--ctp-mantle);
+			background-color: var(--ctp-mantle);
+		}
+	}
+	[class*="_toolbar_"]:not([class*="_toolbar_item_"]), .mx_MessageComposerFormatBar {
 		background-color: var(--ctp-mantle);
 	}
 
-	/* Tooltips are inverted, text color on page color. */
+	/* What floats: base with an accent frame. Where Element draws a border,
+	   that takes the accent. Elsewhere the frame must not need room, so it is
+	   an outline on the glass around a dialog and a ring in the shadow on the
+	   rest. Search and the spinner have no glass. */
+	.mx_ContextualMenu,
+	.mx_ContextualMenu_wrapper:is(.mx_GenericDropdownMenu_wrapper, .mx_BaseCard_header_title) .mx_ContextualMenu,
+	.mx_ToastContainer .mx_Toast_toast,
+	.mx_Dropdown_menu,
+	.mx_FilterDropdown .mx_Dropdown_menu,
+	.mx_AutocompleteInput_matches,
+	.mx_Autocomplete,
+	[class*="_container_"] [class*="_content_"] > ul[role="listbox"] {
+		background-color: var(--ctp-base);
+		border-color: var(--ctp-accent);
+	}
+	[class*="_menu_"][role="menu"]::before {
+		border-color: var(--ctp-accent);
+	}
+	[class*="_glass_"], [class*="_drawer_"] {
+		outline: 1px solid var(--ctp-accent);
+		outline-offset: -1px;
+	}
+	:is(.mx_SpotlightDialog_wrapper, .mx_Dialog_spinner) .mx_Dialog {
+		outline: 1px solid var(--ctp-accent);
+	}
+	.mx_Dialog_border:has(.mx_ErrorDialog) {
+		outline-color: var(--ctp-red);
+	}
+	[class*="mx_ContextualMenu_chevron_"] {
+		--cpd-color-bg-subtle-secondary: var(--ctp-accent);
+		--cpd-color-border-interactive-secondary: var(--ctp-accent);
+		--cpd-color-gray-400: var(--ctp-accent);
+		&::after {
+			--cpd-color-bg-subtle-secondary: var(--ctp-base);
+			--cpd-color-bg-canvas-default: var(--ctp-base);
+		}
+	}
+	/* Compound's toast and Element's announcements are filled like a button. */
+	[class*="_toast-container_"],
+	[data-floating-ui-portal] [class*="_content_"]:has(> [class*="_header_"]) {
+		background-color: var(--ctp-base);
+		color: var(--ctp-text);
+		[class*="_header_"], [class*="_button_"] {
+			color: var(--ctp-text);
+		}
+		[class*="_description_"] {
+			color: var(--ctp-subtext1);
+		}
+	}
+	[class*="_toast-container_"][class*="_clickable_"] {
+		&:hover {
+			background-color: var(--ctp-surface0);
+		}
+		&:active {
+			background-color: var(--ctp-surface1);
+		}
+	}
+
+	/* Tooltips, which Compound draws inverted. */
 	[class*="_tooltip_"] {
-		--cpd-color-alpha-gray-1400: var(--ctp-crust);
+		--cpd-color-alpha-gray-1400: var(--ctp-mantle);
 		--cpd-color-text-on-solid-primary: var(--ctp-text);
+	}
+	[class*="_tooltip_"]:not([class*="_invisible_"]), .mx_BeaconStatusTooltip_inner {
+		outline: 1px solid var(--ctp-surface0);
+	}
+	.mx_BeaconStatusTooltip .mx_BeaconStatusTooltip_inner {
+		background-color: var(--ctp-mantle);
 	}
 	[class*="_tooltip_"] [class*="_caption_"] {
 		color: var(--ctp-subtext0);
 	}
 
-	/* Sign-in. Element sets its photo inline. */
+	/* Sign-in: a card on the page. Element sets its photo inline. */
 	.mx_AuthPage {
-		background: var(--ctp-crust) !important;
+		background: var(--ctp-base) !important;
 	}
 	.mx_AuthPage_modal {
-		background-color: var(--ctp-base);
+		--cpd-color-bg-canvas-default: var(--ctp-mantle);
+		--cpd-color-bg-action-secondary-rest: var(--ctp-mantle);
+		background-color: var(--ctp-mantle);
 	}
 	.mx_AuthPage_modalBlur {
 		display: none;
@@ -128,7 +281,7 @@
 	.mx_AuthPage_modal.mx_AuthPage_modal_withBlur {
 		box-shadow: 0 2px 4px 0 var(--ctp-shadow);
 		.mx_AuthPage_modalContent {
-			background-color: var(--ctp-base);
+			background-color: var(--ctp-mantle);
 		}
 	}
 	.mx_AuthFooter {
@@ -136,7 +289,7 @@
 		opacity: 1;
 	}
 	.mx_AuthFooter a:is(:link, :hover, :visited) {
-		color: var(--ctp-subtext1);
+		color: var(--ctp-accent);
 	}
 	.mx_Login_error.mx_Login_serverError.mx_Login_serverErrorNonFatal {
 		color: var(--ctp-ink-peach);
@@ -176,11 +329,10 @@
 	.mx_Autocomplete_Completion_description,
 	.mx_EventTile_lineNumbers,
 	.mx_DevTools_VerificationRequest dd:empty,
-	.mx_WysiwygComposer_Editor_container .mx_WysiwygComposer_Editor_content blockquote,
-	.mx_Dialog {
+	.mx_WysiwygComposer_Editor_container .mx_WysiwygComposer_Editor_content blockquote {
 		color: var(--ctp-subtext0);
 	}
-	.mx_SetEmailDialog_email_input {
+	.mx_Dialog, .mx_SetEmailDialog_email_input {
 		color: var(--ctp-text);
 	}
 	[class*="_itemSelected_"] {
@@ -198,21 +350,25 @@
 		background-image: var(--ctp-search-icon);
 	}
 
-	/* A message that mentions you. */
+	/* Messages: rows of the timeline, or bubbles. The first rule is for a
+	   message that mentions you. */
 	.mx_EventTile {
 		--event-tile-state-highlight-background: var(--cpd-color-yellow-200);
+	}
+	.mx_EventTile,
+	[class*="_root_"]:is([class*="_layoutGroup_"], [class*="_layoutBubble_"], [class*="_layoutIrc_"], [class*="_shapeThreadsList_"], [class*="_shapeNotification_"]) {
+		--event-tile-state-hover-background: var(--ctp-surface0);
+		--event-tile-state-selected-background: var(--ctp-surface1);
+		--event-tile-bubble-hover-background: var(--ctp-surface0);
+		--event-tile-bubble-other-background: var(--ctp-mantle);
+		--event-tile-bubble-self-background: var(--ctp-surface0);
+		--event-tile-preview-hover-background: var(--ctp-surface0);
 	}
 
 	/* Borders and rules. */
 	li > hr[class*="_line_"], .mxLayoutSwitcher_LayoutSelector_LayoutRadio_separator {
 		border-inline: 0;
 	}
-	.mx_TextInputDialog_input,
-	.mx_AutocompleteInput_editor,
-	.mx_AutocompleteInput_matches,
-	.mx_SpacePillButton,
-	.mx_CreateRoomDialog_input,
-	.mx_SetEmailDialog_email_input,
 	.mx_CopyableText.mx_CopyableText_border,
 	.mx_AnalyticsLearnMoreDialog .mx_AnalyticsLearnMore_copy,
 	.mx_DevTools_label_bottom,
@@ -236,15 +392,69 @@
 		border-color: var(--ctp-crust);
 	}
 
-	/* Hovered and selected rows. */
+	/* Buttons. Those next to the main one rest on surface0. */
+	[class*="_button_"][data-kind="secondary"]:not([class*="_destructive_"]),
+	[class*="_icon-button_"][data-kind="secondary"],
+	[class*="_chat-filter_"]:not([aria-selected="true"]),
+	[class*="_reactionsRowButton_"],
+	.mx_AccessibleButton:is(.mx_AccessibleButton_kind_primary_outline, .mx_AccessibleButton_kind_icon_primary_outline),
+	.mx_Dialog_buttons button.mx_LegacyDialogButton.cancel,
+	.mx_Dialog button.mx_LegacyDialogButton:not(.mx_Dialog_primary, .danger, .warning, .mx_Dialog_buttons *),
+	.mx_SpacePillButton {
+		background-color: var(--ctp-surface0);
+		border-color: var(--ctp-surface2);
+		&:is(:hover, :active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"], .mx_AccessibleButton_disabled) {
+			background-color: var(--ctp-surface1);
+		}
+	}
+	[class*="_button_"][data-kind="tertiary"]:not([class*="_destructive_"]):is(:active, [aria-expanded="true"]) {
+		background-color: var(--ctp-surface1);
+	}
+	/* Switched on. Element tints these with its green. */
+	[class*="_reactionsRowButtonSelected_"],
+	.mx_FormattingButtons .mx_FormattingButtons_active,
+	.mx_RoomHeader .mx_FacePile.mx_FacePile_toggled {
+		background-color: var(--ctp-surface1);
+		border-color: var(--ctp-accent);
+	}
+	.mx_MessageComposer_wysiwyg .mx_MessageComposer_button.mx_MessageComposer_closeButtonMenu::after {
+		background-color: var(--ctp-surface1);
+	}
+
+	/* Hovered and selected rows. Element hovers these in the color of its
+	   cards, so for as long as they are hovered that token is surface0. */
+	:is([class*="_button_"][data-kind="tertiary"], [class*="_nav-item_"], [class*="_action_"], [class*="_toolbar_item_"], [class*="_emojiButton_"], [class*="_richItem_"], .mx_EmojiButton, .mx_MessageComposer_button, .mx_MessageComposerFormatBar_button, .mx_FormattingButtons_Button_hover, .mx_ReadReceiptGroup_button, .mx_ThreadPanel_Header_FilterOptionItem, .mx_AuthBody_resend-button):hover {
+		--cpd-color-bg-subtle-secondary: var(--ctp-surface0);
+	}
+	/* Element's gray here is surface2. */
+	.mx_QuickSettingsButton, .mx_ThreadsActivityCentreButton {
+		--cpd-color-gray-600: var(--ctp-surface0);
+	}
+	[class*="_container_"] [class*="_content_"] > ul[role="listbox"] > li:hover,
+	.mx_TabbedView_tabsOnLeft .mx_TabbedView_tabLabel:hover {
+		background-color: var(--ctp-surface0);
+	}
+	[class*="_container_"] [class*="_content_"] > ul[role="listbox"] > li[aria-selected="true"],
+	.mx_TabbedView_tabsOnLeft .mx_TabbedView_tabLabel.mx_TabbedView_tabLabel_active,
+	.mx_SpotlightDialog #mx_SpotlightDialog_content .mx_SpotlightDialog_option[aria-selected="true"],
+	[class*="_emojiButton_"][class*="_selected_"] {
+		background-color: var(--ctp-surface1);
+	}
+	.mx_SpotlightDialog #mx_SpotlightDialog_content .mx_SpotlightDialog_option:hover:not([aria-selected="true"]) {
+		background-color: var(--ctp-surface0);
+	}
 	.mx_ContextualMenu_wrapper.mx_GenericDropdownMenu_wrapper .mx_GenericDropdownMenu_Option--item:hover,
 	.mx_SpaceRoomView_landing .mx_SpaceHierarchy_roomTile:is(:hover, :focus-within),
-	.mx_ForwardDialog .mx_ForwardList_entry:is(:hover, .mx_ForwardList_entry_active),
-	.mx_Autocomplete_Completion:is(.selected, :hover),
+	.mx_ForwardDialog .mx_ForwardList_entry:hover,
+	.mx_Autocomplete_Completion:hover,
 	.mx_ReadReceiptGroup_popup .mx_ReadReceiptGroup_person:hover,
 	.mx_Dropdown_menu .mx_Dropdown_option_highlight,
 	.mx_ExtensionsCard :is(.mx_ExtensionsCard_app_options, .mx_ExtensionsCard_app_pinToggle):hover::after {
 		background-color: var(--ctp-surface0);
+	}
+	.mx_ForwardDialog .mx_ForwardList_entry.mx_ForwardList_entry_active,
+	.mx_Autocomplete_Completion.selected {
+		background-color: var(--ctp-surface1);
 	}
 	.mx_SpaceRoomView_landing :is(.mx_SpaceHierarchy_roomTile, .mx_SpaceHierarchy_subspace_children)::before {
 		background-color: var(--ctp-surface0);
@@ -275,7 +485,7 @@
 		border-color: var(--ctp-disabled);
 	}
 	:is(.mx_NonUrgentToastContainer .mx_NonUrgentToastContainer_toast, .mx_LegacyCallView .mx_LegacyCallView_toast) {
-		background-color: var(--ctp-crust);
+		background-color: var(--ctp-base);
 		color: var(--ctp-text);
 		svg {
 			color: var(--ctp-text);
@@ -298,9 +508,14 @@
 	.mx_DialogOwnBeaconStatus,
 	.mx_BeaconStatusTooltip_inner,
 	[role="menu"][class*="_menu_"],
-	[class*="_toast-container_"],
-	[data-floating-ui-portal] [class*="_content_"]:has(> [class*="_header_"]) {
+	[class*="_container_"] [class*="_content_"] > ul[role="listbox"] {
 		box-shadow: 0 4px 24px var(--ctp-shadow);
+	}
+	[class*="_toast-container_"],
+	[data-floating-ui-portal] [class*="_content_"]:has(> [class*="_header_"]),
+	:is(.mx_NonUrgentToastContainer .mx_NonUrgentToastContainer_toast, .mx_LegacyCallView .mx_LegacyCallView_toast),
+	.maplibregl-popup-content {
+		box-shadow: 0 0 0 1px var(--ctp-accent), 0 4px 24px var(--ctp-shadow);
 	}
 	.mx_ToastContainer.mx_ToastContainer_stacked::before {
 		box-shadow: 0 4px 20px var(--ctp-shadow);
@@ -327,6 +542,19 @@
 	}
 	.mx_RoomAvatarView_PresenceDecoration {
 		--cpd-color-icon-accent-primary: var(--ctp-green);
+	}
+	/* How strong a new password is: weak, middling, strong. */
+	progress.mx_PassphraseField_progress {
+		--cpd-color-text-decorative-5: var(--ctp-peach);
+		--cpd-color-text-action-accent: var(--ctp-green);
+	}
+	/* The words in a state box are for reading, only its icon has the hue. */
+	[class*="_alert_"][data-type] [class*="_title_"],
+	[class*="_banner_"][data-type] [class*="_content_"] {
+		color: var(--ctp-text);
+	}
+	.mx_UserIdentityWarning.critical {
+		background: var(--cpd-color-red-200);
 	}
 	.mx_PresenceIconView .mx_PresenceIconView_online {
 		color: var(--ctp-green);
@@ -359,10 +587,10 @@
 		}
 	}
 	:is(.mx_StyledLiveBeaconIcon, .mx_BeaconListItem_avatar, .mx_DialogOwnBeaconStatus_avatar):not(.mx_StyledLiveBeaconIcon_idle) {
-		border-color: var(--ctp-mauve);
+		border-color: var(--ctp-green);
 	}
-	.mx_StyledLiveBeaconIcon:not(.mx_StyledLiveBeaconIcon_idle) {
-		background-color: var(--ctp-mauve);
+	.mx_StyledLiveBeaconIcon:not(.mx_StyledLiveBeaconIcon_idle, .mx_StyledLiveBeaconIcon_error) {
+		background-color: var(--ctp-green);
 	}
 
 	/* White text and icons on a filled color. */
@@ -436,14 +664,14 @@
 		background-color: transparent;
 		color: inherit;
 		a {
-			color: var(--ctp-ink-blue);
+			color: var(--ctp-accent);
 		}
 		code, tt, pre, .highlight pre, kbd {
 			background-color: var(--ctp-mantle);
 			color: var(--ctp-text);
 		}
 		mark {
-			background-color: var(--ctp-yellow);
+			background-color: var(--ctp-ink-yellow);
 			color: var(--ctp-on-solid);
 		}
 		hr {
@@ -458,7 +686,7 @@
 		table tr {
 			background-color: transparent;
 		}
-		table tr:nth-child(2n) {
+		:is(table tr:nth-child(2n), table th) {
 			background-color: var(--ctp-mantle);
 		}
 	}
@@ -523,16 +751,26 @@
 		border-color: var(--ctp-overlay0);
 		color: var(--ctp-text);
 		a {
-			color: var(--ctp-ink-blue);
+			color: var(--ctp-accent);
 		}
+	}
+	.maplibregl-popup-content {
+		background-color: var(--ctp-base);
+	}
+	.maplibregl-ctrl-group:not(:empty) {
+		box-shadow: 0 0 0 2px var(--ctp-surface0);
 	}
 	.maplibregl-ctrl-group button + button {
 		border-top-color: var(--ctp-surface1);
 	}
 
-	#element.square(@squareCorners);
-
+	/* Element's own order. It has to come before the first use of a layer
+	   here, or a style that loads before Element's sheets would reorder them. */
 	@layer normalize, compound-legacy, compound-tokens, compound-web, shared-components, app-web;
+
+	#element.square(@squareCorners);
+	#element.flat(@flat);
+
 	@layer app-web {
 		@layer catppuccin {
 			.mx_SyntaxHighlight {
@@ -546,9 +784,9 @@
    the variables one call returns cannot leak into the next. */
 #element {
 	/* A color for text. Latte's light hues stay below 3:1 on its page color,
-	   so they lean toward text there. */
+	   so they lean toward text there. The accent already does. */
 	.ink(@c) {
-		@ink: if((@flavor = latte) and (luma(@c) > 18%), mix(@text, @c, 45%), @c);
+		@ink: if((@flavor = latte) and (luma(@c) > 18%) and not (@c = @accent), mix(@text, @c, 45%), @c);
 	}
 
 	.step(@name; @n; @c; @alpha) {
@@ -556,14 +794,15 @@
 		--cpd-color-alpha-@{name}-@{n}: @alpha;
 	}
 
-	/* One of Compound's scales: 100 to 800 are tints on the page color, 900 is
+	/* One of Compound's scales: 100 to 800 are tints on the page color, with
+	   200 for the state boxes, 900 is
 	   the hue itself, and from 1000 on it runs toward text. */
 	.scale(@name; @c) {
 		#element.ink(@c);
-		#element.step(@name; 100; mix(@c, @base, 6%); fade(@c, 6%));
-		#element.step(@name; 200; mix(@c, @base, 10%); fade(@c, 10%));
-		#element.step(@name; 300; mix(@c, @base, 16%); fade(@c, 16%));
-		#element.step(@name; 400; mix(@c, @base, 22%); fade(@c, 22%));
+		#element.step(@name; 100; mix(@c, @base, 8%); fade(@c, 8%));
+		#element.step(@name; 200; mix(@c, @base, 15%); fade(@c, 15%));
+		#element.step(@name; 300; mix(@c, @base, 20%); fade(@c, 20%));
+		#element.step(@name; 400; mix(@c, @base, 25%); fade(@c, 25%));
 		#element.step(@name; 500; mix(@c, @base, 35%); fade(@c, 35%));
 		#element.step(@name; 600; mix(@c, @base, 45%); fade(@c, 45%));
 		#element.step(@name; 700; mix(@c, @base, 60%); fade(@c, 60%));
@@ -598,23 +837,27 @@
 	.vars(@flavor) {
 		#lib.palette();
 		#lib.css-variables();
-		@on-solid: if(@flavor = latte, @base, @crust);
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
+		@on-accent: if(@flavor = latte, @base, @crust);
 		@muted: if(@flavor = latte, @overlay2, @overlay1);
 		@disabled: if(@flavor = latte, @overlay2, @overlay0);
 		@shadow: if(@flavor = latte, fade(@text, 15%), fade(@crust, 60%));
 		@scrim: if(@flavor = latte, fade(@text, 40%), fade(@crust, 75%));
-		@accent-ink: if((@flavor = latte) and (luma(@accent) > 18%), mix(@text, @accent, 45%), @accent);
 		@accent-hover: mix(@accent, @text, 85%);
 		@accent-press: mix(@accent, @text, 70%);
-		@accent-tint: mix(@accent, @base, 16%);
 		@red-hover: mix(@red, @text, 85%);
-		@green-hover: mix(@green, @text, 85%);
-		@green-press: mix(@green, @text, 70%);
-		@hover: fade(@text, 5%);
-		@press: fade(@text, 10%);
+		@green-fill: if(@flavor = latte, mix(@text, @green, 45%), @green);
+		@green-hover: mix(@green-fill, @text, 85%);
+		@green-press: mix(@green-fill, @text, 70%);
 
 		--ctp-accent: @accent;
-		--ctp-on-solid: @on-solid;
+		--ctp-on-accent: @on-accent;
+		--ctp-on-solid: @on-accent; // on red, green and the other fills
+		--ctp-placeholder: @muted;
 		--ctp-disabled: @disabled;
 		--ctp-shadow: @shadow;
 		--ctp-scrim: @scrim;
@@ -657,14 +900,16 @@
 		#element.scale(yellow; @yellow);
 
 		/* The roles that need another step than Compound's. */
-		--cpd-color-text-disabled: @muted;
-		--cpd-color-text-action-accent: @accent-ink;
-		--cpd-color-text-badge-accent: @accent-ink;
+		--cpd-color-text-disabled: @disabled;
+		--cpd-color-icon-disabled: @disabled;
+		--cpd-color-text-action-accent: @accent;
+		--cpd-color-text-badge-accent: @accent;
+		--cpd-color-text-link-external: @accent;
 		--cpd-color-text-action-success: ~"var(--ctp-ink-green)";
 		--cpd-color-text-success-primary: ~"var(--ctp-ink-green)";
 		--cpd-color-text-warning-primary: ~"var(--ctp-ink-peach)";
-		--cpd-color-text-on-solid-primary: @on-solid;
-		--cpd-color-icon-on-solid-primary: @on-solid;
+		--cpd-color-text-on-solid-primary: @on-accent;
+		--cpd-color-icon-on-solid-primary: @on-accent;
 		--cpd-color-icon-success-primary: @green;
 		--cpd-color-icon-tertiary: @muted;
 
@@ -675,16 +920,19 @@
 		--cpd-color-bg-action-primary-hovered: @accent-hover;
 		--cpd-color-bg-action-primary-pressed: @accent-press;
 		--cpd-color-bg-action-primary-disabled: @disabled;
-		--cpd-color-bg-action-secondary-hovered: @hover;
-		--cpd-color-bg-action-secondary-pressed: @press;
+		--cpd-color-bg-action-secondary-hovered: @surface0;
+		--cpd-color-bg-action-secondary-pressed: @surface1;
 		--cpd-color-bg-action-tertiary-hovered: @surface0;
 		--cpd-color-bg-action-tertiary-selected: @surface1;
 		--cpd-color-bg-critical-hovered: @red-hover;
-		--cpd-color-bg-success-rest: @green;
+		--cpd-color-bg-success-rest: @green-fill;
 		--cpd-color-bg-success-hovered: @green-hover;
 		--cpd-color-bg-success-pressed: @green-press;
 		--cpd-color-bg-success-subtle: ~"var(--cpd-color-success-200)";
-		--cpd-color-bg-accent-selected: @accent-tint;
+		--cpd-color-bg-accent-selected: @surface1;
+		--cpd-color-gradient-critical-linear: ~"var(--cpd-color-red-200)";
+		--cpd-color-gradient-info-linear: ~"var(--cpd-color-blue-200)";
+		--cpd-color-gradient-subtle-linear: ~"var(--cpd-color-success-200)";
 
 		--cpd-color-border-focused: @accent;
 		--cpd-color-border-success-primary: @green;
@@ -700,17 +948,41 @@
 	}
 
 	/* Everything loses its rounding but what says something by being round:
-	   radio buttons, the knob of a switch, presence and unread dots, people's
-	   avatars, the pins on a map. */
+	   radio buttons, the knob of a switch, presence, unread and recording dots,
+	   people's avatars, the pins on a map. The layers stand in for the
+	   :not(#ctp) of the other styles: they outrank Element's !important. */
 	.square(@on) when (@on = 1) {
 		@layer app-web {
 			@layer catppuccin {
-				*:not([type="radio"], [type="radio"] + *, [type="radio"] + * > *, .mx_ToggleSwitch_ball, [data-type="round"], [data-type="round"] *, .mx_BaseAvatar:not([data-type="square"]), [class*="_slotAvatar_"], [class*="_slotAvatar_"] > *, [class*="_slotAvatar_"] > * > *, [class*="_avatarWithStatus_"], .mx_AvatarSetting_avatar > img, .mx_MiniAvatarUploader_indicator, .mx_BeaconListItem_avatar, .mx_DialogOwnBeaconStatus_avatar, [data-badge-type="dot"], [class*="_unread_"] > div, .mx_FacePile_more, .mx_PresenceIconView, [class*="mx_PresenceIconView_"], .mx_DecoratedRoomAvatar_icon, .mx_Marker_border, .maplibregl-user-location-dot),
-				*:not([type="radio"] + *, .mx_UserPill, .mx_PresenceIconView, .mx_DecoratedRoomAvatar_icon, [data-indicator], .maplibregl-user-location-dot)::before,
+				*:not([type="radio"], [type="radio"] + *, [type="radio"] + * > *, .mx_ToggleSwitch_ball, [data-type="round"], [data-type="round"] *, .mx_BaseAvatar:not([data-type="square"]), [class*="_slotAvatar_"], [class*="_slotAvatar_"] > *, [class*="_slotAvatar_"] > * > *, [class*="_avatarWithStatus_"], .mx_AvatarSetting_avatar > img, .mx_MiniAvatarUploader_indicator, .mx_BeaconListItem_avatar, .mx_DialogOwnBeaconStatus_avatar, [data-badge-type="dot"], [class*="_unread_"] > div, .mx_FacePile_more, .mx_PresenceIconView, [class*="mx_PresenceIconView_"], .mx_DecoratedRoomAvatar_icon, .mx_Marker_border, .maplibregl-user-location-dot, .maplibregl-user-location-accuracy-circle, [class^="lt-"]),
+				*:not([type="radio"] + *, .mx_VoiceRecordComposerTile_recording, .mx_UserPill, .mx_PresenceIconView, .mx_DecoratedRoomAvatar_icon, [data-indicator], .maplibregl-user-location-dot)::before,
 				*:not([type="radio"] + *, [role="switch"] + *, .maplibregl-user-location-dot)::after {
 					border-radius: 0 !important;
 				}
 			}
+		}
+	}
+
+	/* The shadows take their color from one variable, apart from the faint
+	   ones under buttons and fields. Rings, frames and focus are box shadows
+	   too and stay. So do the blur on a spoiler and behind a held call. */
+	.flat(@on) when (@on = 1) {
+		body, body[class], body [class*="cpd-theme-"] {
+			--ctp-shadow: transparent !important;
+		}
+		[class*="_control_"], [class*="_digit_"], [class*="_ui_"], [class*="_toggle_"] input, [class*="_roundedCornerContainer_"], .maplibregl-user-location-dot::after {
+			box-shadow: none;
+		}
+		.mx_Marker_border {
+			filter: none;
+		}
+		[class*="_glass_"] {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+			background-color: var(--ctp-base);
+		}
+		[class*="_dragging_"] {
+			background-color: var(--ctp-surface0);
 		}
 	}
 }
