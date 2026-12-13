@@ -2,7 +2,7 @@
 @name Proxmox VE Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/proxmox-ve
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/proxmox-ve
-@version 2026.12.13
+@version 2026.12.13.1
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/proxmox-ve/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for the Proxmox VE web interface. Set your hosts' addresses under URLs.
@@ -2534,13 +2534,17 @@
 	.pve-ceph-status-busy {
 		color: var(--ctp-accent);
 	}
+	/* A tag keeps its own color in every flavor. The class names the ink that
+	   Proxmox picked for it, not the fill: "dark" means dark words. Where it
+	   picks light ones, the tag is mostly of a middle tone, and the dark
+	   flavors' crust reads better on that than their text. */
 	.proxmox-tags-full .proxmox-tag-light {
 		color: var(--ctp-on-accent);
 		background-color: var(--ctp-text);
 	}
 	.proxmox-tags-full .proxmox-tag-dark {
-		color: var(--ctp-text);
-		background-color: var(--ctp-surface0);
+		color: var(--ctp-ink-dark);
+		background-color: var(--ctp-overlay1);
 	}
 	.x-window-header-default-top .x-mask {
 		background-color: color-mix(in srgb, var(--ctp-mantle) 71%, transparent);
@@ -2703,6 +2707,87 @@
 		color: var(--ctp-on-accent);
 	}
 
+	/* The usage charts are drawn on a canvas in ExtJS's own colors. The areas
+	   have a layer of their own, so a filter can repaint them: one map for
+	   each set of colors, and the legend tells which set a chart uses. */
+	.x-panel:has(.x-legend-item-marker) [id^="proxmoxRRDChart-"][id$="-series"] {
+		filter: var(--ctp-chart-usage);
+	}
+	.x-panel:has(> .x-panel-header .x-legend-item-marker[style*="#bbde0d" i]) [id^="proxmoxRRDChart-"][id$="-series"] { /* ctp-allow: matches the inline color */
+		filter: var(--ctp-chart-memory);
+	}
+	.x-panel:has(> .x-panel-header .x-legend-item-marker[style*="#ffd13e" i]) [id^="proxmoxRRDChart-"][id$="-series"] { /* ctp-allow: matches the inline color */
+		filter: var(--ctp-chart-pressure);
+	}
+	.x-legend-item-marker {
+		&[style*="#94ae0a" i] { /* ctp-allow: matches the inline color */
+			background: var(--ctp-chart-1) !important;
+		}
+		&[style*="#115fa6" i] { /* ctp-allow: matches the inline color */
+			background: var(--ctp-chart-2) !important;
+		}
+		&[style*="#24ad9a" i] { /* ctp-allow: matches the inline color */
+			background: var(--ctp-chart-3) !important;
+		}
+		&[style*="#bbde0d" i] { /* ctp-allow: matches the inline color */
+			background: var(--ctp-text) !important;
+		}
+		&[style*="#c4c0c0" i] { /* ctp-allow: matches the inline color */
+			background: var(--ctp-overlay1) !important;
+		}
+		&[style*="#ffd13e" i] { /* ctp-allow: matches the inline color */
+			background: var(--ctp-yellow) !important;
+		}
+		&[style*="#a61120" i] { /* ctp-allow: matches the inline color */
+			background: var(--ctp-red) !important;
+		}
+	}
+
+	/* Check boxes and radio buttons are blue pictures. Drawn here instead: a
+	   field, and the accent once checked. */
+	.x-form-checkbox-default:not(#ctp),
+	.x-form-radio-default:not(#ctp) {
+		background: var(--ctp-mantle);
+		box-shadow: inset 0 0 0 1px var(--ctp-surface2);
+		filter: none;
+	}
+	.x-form-checkbox-default:not(#ctp) {
+		border-radius: 2px;
+	}
+	.x-form-radio-default:not(#ctp) {
+		border-radius: 50%;
+	}
+	.x-form-checkbox-focus.x-form-checkbox-default:not(#ctp),
+	.x-form-radio-focus.x-form-radio-default:not(#ctp) {
+		box-shadow: inset 0 0 0 1px var(--ctp-accent);
+	}
+	.x-form-cb-checked .x-form-checkbox-default:not(#ctp) {
+		background: var(--ctp-check) center / 11px no-repeat var(--ctp-accent);
+		box-shadow: none;
+	}
+	.x-form-cb-checked .x-form-radio-default:not(#ctp) {
+		background: var(--ctp-on-accent);
+		box-shadow: inset 0 0 0 4px var(--ctp-accent);
+	}
+	/* Checked, the accent is taken, so the focus ring lies outside. */
+	.x-form-cb-checked :is(.x-form-checkbox-focus, .x-form-radio-focus):not(#ctp) {
+		outline: 1px solid var(--ctp-text);
+		outline-offset: 1px;
+	}
+	/* The same pictures in a grid or a menu, and the buttons of panels and
+	   windows, lose their blue. */
+	.x-grid-checkcolumn:not(#ctp)::after,
+	.x-column-header-checkbox .x-column-header-checkbox:not(#ctp)::after,
+	.x-menu-item-icon-default.x-menu-item-checkbox:not(#ctp) {
+		filter: var(--ctp-check-picture);
+	}
+	.x-tool-img:not(#ctp, .x-tool-print) {
+		filter: var(--ctp-tool);
+	}
+	.x-tool-over .x-tool-img:not(#ctp, .x-tool-print) {
+		filter: var(--ctp-tool-over);
+	}
+
 	#pve.square(@squareCorners);
 	#pve.flat(@flat);
 
@@ -2735,6 +2820,12 @@
 		--ctp-accent-hover: if(@flavor = latte, darken(@accent, 8%), lighten(@accent, 8%));
 		--ctp-accent-pressed: if(@flavor = latte, darken(@accent, 16%), lighten(@accent, 16%));
 		--ctp-on-accent: @on-accent;
+		--ctp-ink-dark: if(@flavor = latte, @text, @crust);
+		@check: escape('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="M2 6.5 5 9.5 10 3" fill="none" stroke="@{on-accent}" stroke-width="2"/></svg>');
+		--ctp-check: url("data:image/svg+xml,@{check}");
+		--ctp-check-picture: if(@flavor = latte, grayscale(1), invert(.9) grayscale(1) brightness(1.25));
+		--ctp-tool: if(@flavor = latte, grayscale(1), grayscale(1) brightness(1.75));
+		--ctp-tool-over: if(@flavor = latte, grayscale(1) brightness(.6), grayscale(1) brightness(2));
 		/* Words in a light hue, which Latte cannot read pure */
 		--ctp-peach-ink: if(@flavor = latte, mix(@text, @peach, 45%), @peach);
 		--ctp-green-ink: if(@flavor = latte, mix(@text, @green, 45%), @green);
@@ -2749,6 +2840,44 @@
 		--pwt-gauge-crit: @red;
 		--pwt-chart-primary: @accent;
 		--pwt-chart-grid-stroke: @surface1;
+
+		/* The areas of the usage charts. A hue that is the accent already makes
+		   room for mauve. */
+		@chart-2: if(@accentColor = blue, @mauve, @blue);
+		@chart-3: if(@accentColor = teal, @mauve, @teal);
+		--ctp-chart-1: @accent;
+		--ctp-chart-2: @chart-2;
+		--ctp-chart-3: @chart-3;
+		#pve.recolor(usage; @accent; @chart-2; @overlay1; @accent; -2.3952 -2.7477 2.4376 2.7053, 4.7522 2.3086 -2.1290 -4.9318, -1.2394 0.4963 0.9688 -0.2257, -0.8039 0 0 1.8039);
+		#pve.recolor(memory; @accent; @chart-2; @chart-3; @text; 7.1396 4.1424 -4.6100 -6.6720, -1.1585 -3.7867 4.1174 0.8278, 3.7742 3.1956 -1.7862 -5.1836, -2.5013 0.0543 -0.0638 3.5108);
+		#pve.recolor(pressure; @yellow; @red; @yellow; @red; -0.8563 3.0278 0.9207 -3.0922, 1.1243 -2.7387 0.3484 1.2660, 3.8449 0.0451 -4.9611 1.0711, 0 -0.7941 0 1.7941);
+	}
+
+	/* A filter that turns four given colors into @a, @b, @c and @d and the rest
+	   along with them. @m is the inverse of the matrix whose rows are the four
+	   given colors (red, green, blue from 0 to 1, then 1). ExtJS draws the
+	   outline of an area 20% darker than its fill. Four colors are all that one
+	   matrix can hit, so the thin outlines that are not listed end up off the
+	   palette. The memory chart lists the one of Available, the palest line:
+	     usage     #94ae0a #115fa6 #c4c0c0, outline #424e04  ctp-allow: Proxmox's
+	     memory    #94ae0a #115fa6 #24ad9a, outline #6a7e07  ctp-allow: Proxmox's
+	     pressure  #ffd13e #a61120, their outlines #d7a400 #49080e  ctp-allow: Proxmox's */
+	.recolor(@name; @a; @b; @c; @d; @m) {
+		@r: #pve.channel(red(@a); red(@b); red(@c); red(@d); @m)[@row];
+		@g: #pve.channel(green(@a); green(@b); green(@c); green(@d); @m)[@row];
+		@bl: #pve.channel(blue(@a); blue(@b); blue(@c); blue(@d); @m)[@row];
+		@svg: escape('<svg xmlns="http://www.w3.org/2000/svg"><filter id="f" color-interpolation-filters="sRGB"><feColorMatrix values="@{r} @{g} @{bl} 0 0 0 1 0"/></filter></svg>');
+		--ctp-chart-@{name}: url("data:image/svg+xml,@{svg}#f");
+	}
+	.channel(@a; @b; @c; @d; @m) {
+		@x: #pve.cell(@a; @b; @c; @d; extract(@m, 1))[@sum];
+		@y: #pve.cell(@a; @b; @c; @d; extract(@m, 2))[@sum];
+		@z: #pve.cell(@a; @b; @c; @d; extract(@m, 3))[@sum];
+		@w: #pve.cell(@a; @b; @c; @d; extract(@m, 4))[@sum];
+		@row: ~"@{x} @{y} @{z} 0 @{w}";
+	}
+	.cell(@a; @b; @c; @d; @w) {
+		@sum: round(((@a * extract(@w, 1) + @b * extract(@w, 2) + @c * extract(@w, 3) + @d * extract(@w, 4)) / 255), 4);
 	}
 
 	.dark() {

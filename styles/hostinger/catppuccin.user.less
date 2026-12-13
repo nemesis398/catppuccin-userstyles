@@ -2,7 +2,7 @@
 @name Hostinger Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/hostinger
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/hostinger
-@version 2026.12.13
+@version 2026.12.13.1
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/hostinger/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for Hostinger's hPanel
@@ -2220,6 +2220,46 @@
 		filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ctp-crust) 40%, transparent));
 	}
 
+	/* The surfaces, by hPanel's tokens for parts, seen on the signed-in pages:
+	   "default" fills cards and fields, "secondary" is the page. The dark mode
+	   had them the other way round. */
+	:is(html.mode-light, html.mode-dark, .theme-base, .theme-hWebsites, .theme-hBuilder, .theme-hHorizons):not(#ctp) {
+		--h-bg-neutral-default: var(--ctp-mantle);
+		--h-card-bg: var(--ctp-mantle);
+		--h-bg-neutral-secondary: var(--ctp-base);
+		--h-bg-neutral-elevated: var(--ctp-base);
+		--h-bg-neutral-shell: var(--ctp-mantle);
+		--h-bg-neutral-container: var(--ctp-mantle);
+		--h-bg-neutral-container-hover: var(--ctp-surface0);
+		--h-bg-neutral-container-selected: var(--ctp-surface1);
+		--h-bg-neutral-hover: var(--ctp-surface0);
+		--h-bg-neutral-pressed: var(--ctp-surface1);
+		--h-bg-neutral-selected: var(--ctp-surface1);
+		/* The main button is black or white in hPanel */
+		--h-button-contain-neutral-bg: var(--ctp-accent);
+		--h-button-contain-neutral-bg-hover: var(--ctp-accent-hover);
+		--h-button-contain-neutral-color: var(--ctp-on-accent);
+		--h-button-contain-neutral-color-hover: var(--ctp-on-accent);
+		/* The other buttons */
+		--h-button-contain-semi-light-bg: var(--ctp-surface0);
+		--h-button-contain-semi-light-bg-hover: var(--ctp-surface1);
+		--h-button-outline-neutral-bg: var(--ctp-surface0);
+		--h-button-outline-neutral-bg-hover: var(--ctp-surface1);
+	}
+	/* The frame around the page, with the header and the side menu */
+	#app-wrapper:not(#ctp) {
+		--uplift-frame-bg: var(--ctp-mantle);
+		--uplift-sidebar-bg: var(--ctp-mantle);
+		--uplift-body-bg: var(--ctp-base);
+		--uplift-sidebar-active-bg: var(--ctp-surface1);
+		--uplift-sidebar-hover-bg: var(--ctp-surface0);
+		--uplift-panel-stroke: var(--ctp-surface0);
+	}
+	/* The hint on the globe of the VPS page takes its color inline. */
+	.vps-list-globe-overlay__hint:not(#ctp) .h-typography {
+		color: var(--ctp-text) !important;
+	}
+
 	/* What floats is base with an accent frame: the popover, the toast, the
 	   action menu, the date picker and whatever the page marks as a menu, a
 	   list box or a dialog. It is an outline, so that nothing moves and Flat
@@ -2271,6 +2311,7 @@
 		@on-accent: if(@flavor = latte, @base, @crust);
 		--ctp-accent: @accent;
 		--ctp-on-accent: @on-accent;
+		--ctp-accent-hover: if(@flavor = latte, darken(@accent, 8%), lighten(@accent, 8%));
 		--ctp-placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		--ctp-disabled: if(@flavor = latte, @overlay2, @overlay0);
 		/* A warning, which is peach, carries words in Latte: mixed 45% toward the text. */

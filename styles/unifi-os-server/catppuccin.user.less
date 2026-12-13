@@ -2,7 +2,7 @@
 @name UniFi OS Server Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/unifi-os-server
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/unifi-os-server
-@version 2026.12.13
+@version 2026.12.13.1
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/unifi-os-server/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for UniFi OS Server and its Network application. Set your servers' addresses under URLs.
@@ -16985,6 +16985,100 @@
 		box-shadow: 0 0 0 1px var(--ctp-red);
 	}
 
+	/* Hand-written: the large surfaces, seen on Network 11.1. They go by the
+	   names of the parts, because the hashes behind them change with every
+	   update. The header is mantle, the rail crust and the menu of the settings
+	   beside it mantle, like the table heads. */
+	header[class^="unifi-portal-"]:not(#ctp),
+	header[class^="unifi-portal-"] button[class^="unifi-portal-"]:not(#ctp),
+	nav[class*="container__"]:not(#ctp),
+	thead[class*="stickyHead__"]:not(#ctp) {
+		background-color: var(--ctp-mantle);
+	}
+	header[class^="unifi-portal-"] button[class^="unifi-portal-"]:not(#ctp) {
+		&:hover {
+			background-color: var(--ctp-surface0);
+		}
+		&:is([aria-expanded="true"], [aria-current="page"]) {
+			background-color: var(--ctp-surface1);
+		}
+	}
+	nav[class*="nav-vertical__"]:not(#ctp),
+	nav[class*="nav-vertical__"] ul:not(#ctp) {
+		background-color: var(--ctp-crust);
+	}
+	li[class*="navItem__"][class*="active__"]:not(#ctp, [class*="disabled__"]) {
+		&, & [class*="icon__"] {
+			color: var(--ctp-text);
+		}
+		&::before {
+			background-color: var(--ctp-surface1);
+		}
+	}
+	/* The selected row: UniFi tints it with the accent. */
+	tr[class*="row-active__"]:not(#ctp),
+	tr[class*="selectedRow__"]:not(#ctp) {
+		--row-solid: var(--ctp-surface1);
+		--row-solid-hover: var(--ctp-surface1);
+	}
+	/* The panel that a row opens */
+	.unifi-network-side-panel:not(#ctp) {
+		> section,
+		[class*="panelHeader__"],
+		section [class*="body__"],
+		section [class*="body__"] > div,
+		[class*="trigger__"] {
+			background-color: var(--ctp-mantle);
+		}
+	}
+	/* The slider above the timeline of the topology and the ports */
+	[class*="thumb__"]:not(#ctp) > svg > rect {
+		fill: var(--ctp-accent);
+	}
+	/* The framed cards of the dashboard and of the settings. These two have no
+	   name, so an update can lose them. */
+	.css-network-x0p9r0:not(#ctp),
+	.css-network-13rooib:not(#ctp) {
+		background-color: var(--ctp-mantle);
+	}
+	/* The buttons on the map of the topology */
+	[class*="group__"][class*="vertical__"]:has(> button):not(#ctp) {
+		background-color: var(--ctp-mantle);
+	}
+	/* Lists and menus of the newer components and of the header: base with the
+	   accent frame. It lies where the shadow of the older ones draws theirs, so
+	   none gets two. */
+	[class*="popover__"]:not(#ctp, [class*="tooltip" i]),
+	.react-aria-Popover > [class^="unifi-portal-"]:not(#ctp) {
+		background-color: var(--ctp-base);
+		outline: 1px solid var(--ctp-accent);
+		outline-offset: 0;
+	}
+	/* Their buttons with an outline: quiet, like every button that is not the
+	   main one. */
+	button[class*="fillColor-transparent"][class*="borderColor-emphasis__"]:not(#ctp) {
+		background-color: var(--ctp-surface0);
+		border-color: var(--ctp-surface2);
+		&:is(:disabled, [data-disabled]) {
+			color: var(--ctp-disabled);
+		}
+		&:not(:disabled, [data-disabled]) {
+			color: var(--ctp-text);
+			&:hover {
+				background-color: var(--ctp-surface1);
+			}
+		}
+	}
+	/* Their fields. One with an error keeps its red frame. */
+	[class*="inputContainer__"][class*="primary__"]:not(#ctp, [class*="invalid" i], [data-invalid]) {
+		background-color: var(--ctp-mantle);
+		outline: 1px solid var(--ctp-surface2);
+		outline-offset: -1px;
+		&[class*="isFocusWithin"] {
+			outline-color: var(--ctp-accent);
+		}
+	}
+
 	#unifi.square(@squareCorners);
 	#unifi.flat(@flat);
 }
@@ -20444,6 +20538,13 @@
 		*:not(#ctp, [class*="avatar" i], [class*="avatar" i] *, [class*="dot-"], [class*="dot__"], [class*="statusIndicator"], [class*="statusBall"], [class*="badge__Bn7ikdti"], [class*="notices__"], [class*="switcher__2WCUQa2G"], [class*="switcher__oP0yRwLx"], [class*="circle-"], [class*="Circle__"], [class*="thumb-" i], [class*="thumb__" i], [class*="endpoint-circle"], [class*="shape-circle"], [class*="circle__"], [class*="indicator-"][class*="__h4xZ1yAz"], [class*="radio" i] *, [class*="radioInner"], [type="radio"], [role="radio"] *, [class*="spinner" i], [class*="loader" i], [class*="progressRing" i], [class*="maplibregl-user-location"], [class*="maplibregl-marker"], [class*="maplibregl-marker"] *, [class^="lt-"]) {
 			&, &::before, &::after {
 				border-radius: 0 !important;
+			}
+		}
+		/* The radio buttons of the newer components name only their circle. */
+		[class*="radioCircle__"]:not(#ctp),
+		label:has([type="radio"]) > [class*="indicator__"]:not(#ctp) {
+			&, &::before, &::after {
+				border-radius: 50% !important;
 			}
 		}
 	}
