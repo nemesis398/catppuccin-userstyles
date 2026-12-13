@@ -2,7 +2,7 @@
 @name Forgejo Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/forgejo
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/forgejo
-@version 2026.10.29
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/forgejo/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for self-hosted Forgejo instances. Set your instance's address under URLs.
@@ -14,6 +14,8 @@
 @var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
 @var text urls "URLs of your Forgejo instances" "localhost\:3000"
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -25,7 +27,9 @@
  * theme for your flavor and accent, the same way Catppuccin's own Codeberg
  * style does, so an instance gets Catppuccin without installing a theme on
  * the server. The flavor follows your system. Anything the theme leaves stock
- * is fixed below.
+ * is fixed below, and the parts follow docs/colors.md in this repository,
+ * which differs from that theme: it puts the page on crust and menus on
+ * surface0.
  *
  * codeberg.org is not matched: use Catppuccin's Codeberg style there.
  */
@@ -50,6 +54,33 @@
 			#forgejo.fixes(@darkFlavor);
 		}
 	}
+
+	::selection {
+		background-color: var(--ctp-accent);
+		color: var(--ctp-on-accent);
+	}
+
+	/* What floats gets an accent frame. */
+	.ui.dropdown .menu,
+	.dropdown > .content,
+	.ui.modal,
+	dialog[open],
+	.tippy-box:not([data-theme="tooltip"]),
+	.ui.toast-container .toast,
+	.toastify {
+		border: 1px solid var(--ctp-accent);
+	}
+	.tippy-box[data-theme="tooltip"] {
+		border: 1px solid var(--ctp-surface0);
+	}
+
+	/* Code comments, which the theme draws too faint for a diff. */
+	.chroma :is(.c, .ch, .cm, .c1, .cs) {
+		color: var(--ctp-overlay2);
+	}
+
+	#forgejo.square(@squareCorners);
+	#forgejo.flat(@flat);
 }
 
 /* Mixins live outside @-moz-document and are called by their full path, so
@@ -57,6 +88,43 @@
 #forgejo {
 	.fixes(@flavor) {
 		#lib.palette();
+		#lib.css-variables();
+		@on-accent: if(@flavor = latte, @base, @crust);
+		--ctp-accent: @accent;
+		--ctp-on-accent: @on-accent;
+
+		/* The parts by the color guide */
+		--color-body: @base;
+		--color-nav-bg: @mantle;
+		--color-navbar: @mantle;
+		--color-navbar-transparent: fade(@mantle, 0%);
+		--color-header-wrapper: @mantle;
+		--color-header-wrapper-transparent: fade(@mantle, 0%);
+		--color-footer: @mantle;
+		--color-box-header: @mantle;
+		--color-box-body: @mantle;
+		--color-card: @mantle;
+		--color-code-bg: @mantle;
+		--color-code-sidebar-bg: @mantle;
+		--color-menu: @base;
+		--color-tooltip-bg: @mantle;
+		--color-hover: @surface0;
+		--color-nav-hover-bg: @surface0;
+		--color-active: @surface1;
+		--color-button: @surface0;
+		--color-input-background: @mantle;
+		--color-input-border: @surface2;
+		--color-input-border-hover: @overlay0;
+		--color-placeholder-text: if(@flavor = latte, @overlay2, @overlay1);
+		--color-secondary-dark-8: if(@flavor = latte, @overlay2, @overlay1); // help icons
+		--color-text-light-2: @subtext0;
+		--color-text-light-3: @subtext0;
+
+		/* State boxes: the hue at 15 % on the page, with text on it */
+		#forgejo.state(error; @red);
+		#forgejo.state(success; @green);
+		#forgejo.state(warning; @peach);
+		#forgejo.state(info; @blue);
 
 		/* Forgejo's own tokens that the Gitea theme does not set */
 		--color-pure-black: @crust;
@@ -68,11 +136,11 @@
 		--color-thin-blue: @blue;
 		--color-thin-red-highlight: mix(@red, @text, 70%);
 		--color-danger-bg: fade(@red, 15%);
-		--fancy-card-bg: @surface0;
-		--fancy-card-border: @surface1;
+		--fancy-card-bg: @mantle;
+		--fancy-card-border: @surface0;
 		--color-overlay-backdrop: fade(@crust, 75%);
-		--color-selection-bg: fade(@accent, 30%);
-		--color-selection-fg: @text;
+		--color-selection-bg: @accent;
+		--color-selection-fg: @on-accent;
 		--checkerboard-color-1: @surface1;
 		--checkerboard-color-2: @surface0;
 
@@ -92,10 +160,10 @@
 		--color-console-fg-subtle: @subtext0;
 		--color-console-bg: @mantle;
 		--color-console-border: @surface0;
-		--color-console-hover-bg: fade(@text, 8%);
+		--color-console-hover-bg: @surface0;
 		--color-console-active-bg: @surface1;
-		--color-console-menu-bg: @surface0;
-		--color-console-menu-border: @surface1;
+		--color-console-menu-bg: @base;
+		--color-console-menu-border: @accent;
 		--color-ansi-black: if(@flavor = latte, @subtext1, @surface1);
 		--color-ansi-red: @red;
 		--color-ansi-green: @green;
@@ -112,5 +180,35 @@
 		--color-ansi-bright-magenta: @pink;
 		--color-ansi-bright-cyan: @teal;
 		--color-ansi-bright-white: if(@flavor = latte, @surface1, @text);
+	}
+
+	.state(@name; @c) {
+		--color-@{name}-bg: mix(@c, @base, 15%);
+		--color-@{name}-border: @c;
+		--color-@{name}-text: @text;
+	}
+
+	/* Round stays what says something by being round: avatars, status dots,
+	   radio buttons and the knob of a switch.
+	   :not(#ctp) outranks the corners Forgejo sets with !important. */
+	.square(@on) when (@on = 1) {
+		*:not(#ctp, .avatar, .avatar *, [type="radio"], .ui.radio *, .ui.toggle *, .dot, [class*="indicator"]),
+		*:not(#ctp, .avatar, .ui.radio *, .ui.toggle *)::before,
+		*:not(#ctp, .avatar, .ui.radio *, .ui.toggle *)::after {
+			border-radius: 0 !important;
+		}
+	}
+
+	.flat(@on) when (@on = 1) {
+		:root {
+			--color-shadow: transparent !important;
+		}
+		.ui.dropdown .menu, .dropdown > .content, .ui.modal, dialog, .tippy-box, .toastify, .ui.segment, .ui.card, .ui.cards > .card {
+			box-shadow: none !important;
+		}
+		*, *::before, *::after {
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
 	}
 }
