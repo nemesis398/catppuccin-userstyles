@@ -22,6 +22,8 @@ const ACCENTS = [
 	"green", "teal", "blue", "sapphire", "sky", "lavender", "subtext0",
 ];
 
+const SWITCHES = ["squareCorners", "flat"];
+
 // Strings that must never be published: our own network and domains.
 const PRIVATE = [/\b10\.69\.\d/, /\b192\.168\.\d/, /runeknowledge/i, /familieboehme/i, /\bmboehme\b/];
 
@@ -86,6 +88,11 @@ function checkHeader(slug, meta, vars, errors) {
 	for (const [key, want] of Object.entries(expect)) {
 		if (meta[key] !== want) errors.push(`@${key} is "${meta[key] ?? ""}", want "${want}"`);
 	}
+	// The two switches every style has, see docs/colors.md.
+	for (const name of SWITCHES) {
+		if (vars[name]?.type !== "checkbox") errors.push(`@var checkbox ${name} missing`);
+		else if (vars[name].value !== "0") errors.push(`@var ${name} is on by default, want 0`);
+	}
 	if (!meta.name) errors.push("@name missing");
 	if (!meta.description) errors.push("@description missing");
 	if (!/^\d{4}\.\d{2}\.\d{2}(\.\d+)?$/.test(meta.version ?? "")) {
@@ -132,6 +139,14 @@ function checkSectionComments(body, bodyLine, errors) {
 	});
 }
 
+// The lib's defaults add a pale ::selection and a placeholder color that
+// outrank a style's own. A color scheme is one line without them.
+function checkSelection(body, errors) {
+	const code = codeLines(body).join("\n");
+	if (code.includes("#lib.defaults()")) errors.push("calls #lib.defaults(); set color-scheme by hand and write ::selection in the accent");
+	if (!code.includes("::selection")) errors.push("no ::selection; marked text is the accent");
+}
+
 function checkPrivate(src, errors) {
 	src.split("\n").forEach((line, i) => {
 		for (const re of PRIVATE) if (re.test(line)) errors.push(`line ${i + 1}: private string ${re}`);
@@ -169,10 +184,13 @@ async function checkStyle(slug, lib) {
 	if (!body.includes(`@import "${LIB_URL}";`)) errors.push(`does not import ${LIB_URL}`);
 	checkColors(body, bodyLine, errors);
 	checkSectionComments(body, bodyLine, errors);
+	checkSelection(body, errors);
 
 	const runs = [
+		{}, // the defaults, which the switches are compared with
 		...FLAVORS.map((f) => ({ lightFlavor: f, darkFlavor: f })),
 		...ACCENTS.filter((a) => a !== "mauve").map((a) => ({ accentColor: a })),
+		...SWITCHES.filter((s) => s in header.vars).map((s) => ({ [s]: "1" })),
 	];
 	// Stylus passes a text value to Less unquoted, so a bare dot or colon
 	// breaks the compile or mangles an IP address. Defaults must be escaped,
@@ -181,10 +199,13 @@ async function checkStyle(slug, lib) {
 		if (/(^|[^\\])[.:]/.test(header.vars.urls.value)) errors.push("@var urls default has a dot or colon without a backslash");
 		runs.push({ urls: URLS_SAMPLE });
 	}
+	let plain;
 	for (const overrides of runs) {
 		try {
 			const css = await compile(file, body, header.vars, lib, overrides);
 			if (!css.includes("@-moz-document")) errors.push(`${JSON.stringify(overrides)}: output has no @-moz-document`);
+			for (const s of SWITCHES) if (overrides[s] && css === plain) errors.push(`${s} changes nothing`);
+			plain ??= css;
 			if (overrides.urls && !css.includes(URLS_REGEXP)) errors.push(`urls "${URLS_SAMPLE}": output lacks ${URLS_REGEXP}`);
 		} catch (e) {
 			// Less counts lines in prefix + body; map back to the file. For an

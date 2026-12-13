@@ -33,7 +33,8 @@
 Open a style's settings in Stylus (the gear next to its name) to pick:
 
 - **Light Flavor** and **Dark Flavor**: which flavor is used when your system, or the site's own theme switch, is light or dark. The defaults are Latte and Mocha.
-- **Accent**: the color for links, buttons and highlights. The default is Mauve.
+- **Accent**: the color for links, buttons and highlights. The default is Mauve. Latte darkens an accent that is too pale to read.
+- **Square corners** and **Flat**: no rounding, and no shadows or blur. Both are off at first.
 
 Styles for self-hosted apps (AdGuard Home, Authelia, Element, Forgejo, NetBird, Proxmox VE, UniFi OS Server) also have a **URLs** setting. Enter the address of your instance there without `https://`, with a backslash before every dot and colon, for example `git\.example\.com` or `192\.0\.2\.10\:8006`. Separate several with commas. Stylus hands the value to Less as it is, so a bare dot or colon breaks the style or changes the address.
 
@@ -49,9 +50,9 @@ npm run check            # every style
 npm run check -- claude  # one style
 ```
 
-`scripts/check.mjs` checks each style's header, compiles it once for every flavor and every accent, rejects any color that doesn't come from the Catppuccin palette, and refuses private hostnames and addresses. A line that has to hold a literal color, such as a selector that matches the site's own inline style, carries a `ctp-allow` comment.
+`scripts/check.mjs` checks each style's header, compiles it once for every flavor, every accent and each of the two switches, rejects any color that doesn't come from the Catppuccin palette, and refuses private hostnames and addresses. A line that has to hold a literal color, such as a selector that matches the site's own inline style, carries a `ctp-allow` comment.
 
-[docs/colors.md](docs/colors.md) says which color goes where, with a picture. A new style follows it, and the existing ones are being brought in line.
+[docs/colors.md](docs/colors.md) says which color goes where, with a picture. Every style follows it.
 
 The styles follow the layout and the template of [catppuccin/userstyles](https://github.com/catppuccin/userstyles), so any of them can move upstream with little change.
 

@@ -34,11 +34,9 @@ The rules name Catppuccin's colors, so they hold for all four flavors. The pictu
 | Delete button | `red`, with the same text color as the main button |
 | Marked text | accent, with the same text color as the main button |
 
-Rows are never tinted with the accent. A list has at most one accent fill.
+Rows are never tinted with the accent. A list has at most one accent fill. A button that rests on `surface0` goes to `surface1` under the pointer.
 
 ## Text
-
-A button that rests on `surface0` goes to `surface1` under the pointer.
 
 `text` is for reading, `subtext1` for labels, `subtext0` for dates and captions, `overlay1` for placeholders, `overlay0` for what is disabled. Links are the accent.
 
@@ -67,7 +65,7 @@ Latte's hues are darker than its page, but not always dark enough to read. As te
 
 ## The two switches
 
-Every style gets both, off by default. Element has the first one already; the others follow as they are brought in line with this guide.
+Every style has both, off by default. `scripts/check.mjs` fails a style without them.
 
 - **Square corners** (`squareCorners`) takes off the rounding. Radio buttons, the knob of a switch, status dots, people's avatars and map pins stay round, because the shape says what they are.
 - **Flat** (`flat`) takes off shadows and blur, and makes see-through surfaces solid. The dark layer behind a dialog stays.
