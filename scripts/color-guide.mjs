@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Draws docs/colors.svg: a small page in Mocha and in Latte, and one row per
-// color with what it means on a website and where the desktop uses it.
+// Draws docs/colors.svg: a small page in each of the four flavors, and one row
+// per color with what it means on a website and where the desktop uses it.
 // docs/colors.md holds the rules. Run it after a change to ROLES:
 //
 //   node scripts/color-guide.mjs
@@ -8,19 +8,32 @@
 import { writeFileSync } from "node:fs";
 
 const PALETTE = {
-	mocha: {
-		base: "#1e1e2e", mantle: "#181825", crust: "#11111b",
-		surface0: "#313244", surface1: "#45475a", surface2: "#585b70",
-		overlay0: "#6c7086", overlay1: "#7f849c", subtext0: "#a6adc8", subtext1: "#bac2de", text: "#cdd6f4",
-		mauve: "#cba6f7", peach: "#fab387", red: "#f38ba8", yellow: "#f9e2af", green: "#a6e3a1", blue: "#89b4fa",
-	},
 	latte: {
 		base: "#eff1f5", mantle: "#e6e9ef", crust: "#dce0e8",
 		surface0: "#ccd0da", surface1: "#bcc0cc", surface2: "#acb0be",
 		overlay0: "#9ca0b0", overlay1: "#8c8fa1", subtext0: "#6c6f85", subtext1: "#5c5f77", text: "#4c4f69",
 		mauve: "#8839ef", peach: "#fe640b", red: "#d20f39", yellow: "#df8e1d", green: "#40a02b", blue: "#1e66f5",
 	},
+	frappe: {
+		base: "#303446", mantle: "#292c3c", crust: "#232634",
+		surface0: "#414559", surface1: "#51576d", surface2: "#626880",
+		overlay0: "#737994", overlay1: "#838ba7", subtext0: "#a5adce", subtext1: "#b5bfe2", text: "#c6d0f5",
+		mauve: "#ca9ee6", peach: "#ef9f76", red: "#e78284", yellow: "#e5c890", green: "#a6d189", blue: "#8caaee",
+	},
+	macchiato: {
+		base: "#24273a", mantle: "#1e2030", crust: "#181926",
+		surface0: "#363a4f", surface1: "#494d64", surface2: "#5b6078",
+		overlay0: "#6e738d", overlay1: "#8087a2", subtext0: "#a5adcb", subtext1: "#b8c0e0", text: "#cad3f5",
+		mauve: "#c6a0f6", peach: "#f5a97f", red: "#ed8796", yellow: "#eed49f", green: "#a6da95", blue: "#8aadf4",
+	},
+	mocha: {
+		base: "#1e1e2e", mantle: "#181825", crust: "#11111b",
+		surface0: "#313244", surface1: "#45475a", surface2: "#585b70",
+		overlay0: "#6c7086", overlay1: "#7f849c", subtext0: "#a6adc8", subtext1: "#bac2de", text: "#cdd6f4",
+		mauve: "#cba6f7", peach: "#fab387", red: "#f38ba8", yellow: "#f9e2af", green: "#a6e3a1", blue: "#89b4fa",
+	},
 };
+const FLAVORS = [["latte", "Latte"], ["frappe", "Frappé"], ["macchiato", "Macchiato"], ["mocha", "Mocha"]];
 
 // [color, meaning, on a website, on the desktop]
 const ROLES = [
@@ -110,17 +123,17 @@ function page(x, y, flavor, name) {
 function row([name, meaning, web, desktop], y) {
 	const label = name === "mauve" ? "the accent, Mauve by default" : name;
 	return [
-		rect(MARGIN, y + 6, 34, 34, PALETTE.mocha[name], p.surface2),
-		rect(MARGIN + 34, y + 6, 34, 34, PALETTE.latte[name], p.surface2),
-		text(106, y + 22, 13, p.text, meaning, { bold: true, room: 264 }),
-		text(106, y + 39, 11, p.subtext0, label, { room: 264 }),
+		...FLAVORS.map(([flavor], i) => rect(MARGIN + i * 25, y + 6, 25, 34, PALETTE[flavor][name], p.surface2)),
+		text(140, y + 22, 13, p.text, meaning, { bold: true, room: 232 }),
+		text(140, y + 39, 11, p.subtext0, label, { room: 232 }),
 		text(380, y + 22, 13, p.text, web),
 		text(380, y + 39, 11, p.subtext0, `desktop: ${desktop}`),
 	].join("");
 }
 
 const PAGES = 80;
-const TABLE = PAGES + 320 + 52;
+const PAGE_STEP = 320 + 24;
+const TABLE = PAGES + 2 * PAGE_STEP + 28;
 const HEIGHT = TABLE + ROLES.length * 50 + 16;
 
 writeFileSync(
@@ -132,9 +145,8 @@ writeFileSync(
 		rect(0, 0, WIDTH, HEIGHT, p.crust),
 		text(MARGIN, 42, 22, p.text, "Colors: what each one means", { bold: true }),
 		text(MARGIN, 62, 11, p.subtext0, "One meaning per color, the same on every website and on the desktop"),
-		page(MARGIN, PAGES, "mocha", "Mocha"),
-		page(MARGIN + 509 + 24, PAGES, "latte", "Latte"),
-		text(MARGIN, TABLE - 8, 11, p.subtext0, "Left swatch Mocha, right swatch Latte"),
+		...FLAVORS.map(([flavor, name], i) => page(MARGIN + (i % 2) * (509 + 24), PAGES + Math.floor(i / 2) * PAGE_STEP, flavor, name)),
+		text(MARGIN, TABLE - 8, 11, p.subtext0, `Swatches, left to right: ${FLAVORS.map(([, name]) => name).join(", ")}`),
 		...ROLES.map((r, i) => row(r, TABLE + i * 50)),
 		"</svg>\n",
 	].join("\n"),

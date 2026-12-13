@@ -2,9 +2,9 @@
 
 Which Catppuccin color goes where in these styles. One color has one meaning, on every site. The meanings come from the desktop the styles are used on, [ravnix](https://github.com/nemesis398/ravnix), so a website looks like one more window of it.
 
-![Every color with its meaning, and a sample page in Mocha and Latte](colors.svg)
+![Every color with its meaning, and a sample page in all four flavors](colors.svg)
 
-The rules name Catppuccin's colors, so they hold for all four flavors. The picture shows Mocha and Latte with the default accent.
+The rules name Catppuccin's colors, so they hold for all four flavors. The picture shows all four with the default accent.
 
 ## Surfaces
 
