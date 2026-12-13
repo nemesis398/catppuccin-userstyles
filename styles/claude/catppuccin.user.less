@@ -95,12 +95,10 @@
    this domain too, so every rule here starts at html.cds-root. */
 @-moz-document domain("claudeusercontent.com") {
 	@media screen and (prefers-color-scheme: dark) {
-		#claude.frame(~':not([data-mode])'; @darkFlavor; dark);
-		#claude.frame(~'[data-mode="system"]'; @darkFlavor; dark);
+		#claude.frame(~':is(:not([data-mode]), [data-mode="system"])'; @darkFlavor; dark);
 	}
 	@media screen and (prefers-color-scheme: light) {
-		#claude.frame(~':not([data-mode])'; @lightFlavor; light);
-		#claude.frame(~'[data-mode="system"]'; @lightFlavor; light);
+		#claude.frame(~':is(:not([data-mode]), [data-mode="system"])'; @lightFlavor; light);
 	}
 	@media screen {
 		#claude.frame(~'[data-mode="dark"]'; @darkFlavor; dark);
@@ -505,11 +503,6 @@
 			#claude.hsl(--df-z6; @subtext0);
 		}
 
-		html[data-mode="@{m}"] ::selection {
-			background-color: @accent;
-			color: @on-accent;
-		}
-
 		/* Logo, if it still uses the hard-coded clay class */
 		html[data-mode="@{m}"] div.text-\[\#D97757\] { // ctp-allow: Claude's class name
 			color: @accent !important;
@@ -558,10 +551,6 @@
 		}
 		@{root} .cds-root.cds-root.cds-root {
 			#claude.tokens(@dir);
-		}
-		@{root} ::selection {
-			background-color: @accent;
-			color: @on-accent;
 		}
 		#claude.parts(@root);
 	}
@@ -613,10 +602,6 @@
 		@{root} [data-cds="Surface"][role="toolbar"] {
 			background-color: @mantle;
 		}
-		@{root} ::selection {
-			background-color: @accent;
-			color: @on-accent;
-		}
 		#claude.parts(@root);
 	}
 
@@ -645,6 +630,11 @@
 
 	/* Parts that need more than a token. @root carries the mode. */
 	.parts(@root) {
+		@{root} ::selection {
+			background-color: @accent;
+			color: @on-accent;
+		}
+
 		/* The message box shares its token with menus. It is a text field.
 		   The second selector is the box the page shell shows while loading. */
 		@{root} [data-cds="ChatComposer"],

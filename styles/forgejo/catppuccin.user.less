@@ -90,6 +90,7 @@
 		#lib.palette();
 		#lib.css-variables();
 		@on-accent: if(@flavor = latte, @base, @crust);
+		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		--ctp-accent: @accent;
 		--ctp-on-accent: @on-accent;
 
@@ -115,8 +116,8 @@
 		--color-input-background: @mantle;
 		--color-input-border: @surface2;
 		--color-input-border-hover: @overlay0;
-		--color-placeholder-text: if(@flavor = latte, @overlay2, @overlay1);
-		--color-secondary-dark-8: if(@flavor = latte, @overlay2, @overlay1); // help icons
+		--color-placeholder-text: @placeholder;
+		--color-secondary-dark-8: @placeholder; // help icons
 		--color-text-light-2: @subtext0;
 		--color-text-light-3: @subtext0;
 
