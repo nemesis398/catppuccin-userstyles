@@ -14,9 +14,23 @@ NetBird's dashboard has only a dark theme, so the style follows your system: Dar
 
 The dashboard is styled with Tailwind, which writes its colors as literals. Every rule of its stylesheets that sets a color is repeated in its original order with a palette variable: grays by their distance from the page background onto the ladder from base to text, NetBird's orange to the accent, the other hues to their palette color. Tailwind's opacity variables keep working. The logo's white wordmark is redrawn in the flavor's text color. It was generated from dashboard v2.95.0.
 
+## Colors
+
+Which color a part gets follows the [color guide](../../docs/colors.md). What differs from before: toasts, dialogs, menus and lists are base with an accent frame (peach on a warning, red on an error), fields are mantle with a surface2 frame, the header and cards are mantle, other buttons go to surface1 under the pointer, selected rows are surface1, and the brand tints are the accent instead of red. In Latte, a pale accent and the hues used as words are mixed toward the text color so that they can be read.
+
+## Square corners and Flat
+
+Two settings, both off by default.
+
+- **Square corners** takes off the rounding. Pills and avatars (`rounded-full`), radio buttons, the knob of a switch, spinners and the handles of the Control Center graph keep their shape.
+- **Flat** takes off shadows and blur, and makes the header solid. Focus rings and frames stay.
+
 ## Known gaps
 
 - In Latte, the yellow initials on user avatars, the "Ctrl+K" hint in the search field and the "You" badge stay below 3:1 contrast. That is Latte's own yellow and sky.
+- The yellow text that NetBird sets inline stays yellow, because without a signed-in dashboard it could not be told whether it means a warning or waiting.
+- With the yellow accent in Latte, accent text on surface0 (the initials on an avatar) stays under 3:1.
+- Disabled text is overlay0, as the guide says, and reads under 3:1 on surface0.
 - The small logo on narrow screens keeps NetBird's orange.
 - The login pages of a self-hosted instance's built-in identity provider (`/oauth2/…`) are not styled and keep NetBird's own look.
 
@@ -25,5 +39,6 @@ The dashboard is styled with Tailwind, which writes its colors as literals. Ever
 | Date | Dashboard | Pages | Result |
 |---|---|---|---|
 | 2026-10-29 | v2.95.0 (management v0.81.4) | Control Center, peers, policies, groups, posture checks, networks, routes, nameservers, zones, users, audit events, settings | No color outside the active flavor's palette on any visible element in Mocha, Frappé, Macchiato and Latte, and no text below 3:1 contrast in the dark flavors. In Latte, the gaps above. |
+| 2026-12-13 | app.netbird.io, scripts of the sign-in page | No signed-in page. Only the colors compiled for all flavors and accents; a hand-made page with NetBird's own class names (header, buttons, field, dialog, menu, tooltip, toast, badge) in Mocha, Frappé and Latte with the yellow accent, and with both switches on. | The colors of the guide, and no text below 3:1 apart from the gaps above. Which part of the real dashboard uses which class was read from its scripts, not seen: the table head, cards and the sidebar were not checked. Selected and hovered rows were only compiled. |
 
-Checked on a self-hosted instance, not on app.netbird.io. No screenshots, because the instance shows private peers and users.
+The first row was checked on a self-hosted instance. No screenshots, because the instance shows private peers and users.
