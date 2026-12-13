@@ -2,7 +2,7 @@
 @name UniFi OS Server Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/unifi-os-server
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/unifi-os-server
-@version 2026.12.13.1
+@version 2026.12.13.2
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/unifi-os-server/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for UniFi OS Server and its Network application. Set your servers' addresses under URLs.
@@ -17035,11 +17035,23 @@
 	[class*="thumb__"]:not(#ctp) > svg > rect {
 		fill: var(--ctp-accent);
 	}
-	/* The framed cards of the dashboard and of the settings. These two have no
-	   name, so an update can lose them. */
-	.css-network-x0p9r0:not(#ctp),
-	.css-network-13rooib:not(#ctp) {
-		background-color: var(--ctp-mantle);
+	/* Parts without a name, so an update can lose them: the filter column of
+	   the devices and other parts of the page, then framed cards and panels. */
+	.css-network-1u9m24n, .css-network-1npgd4i, .css-network-x7qwxb,
+	.css-network-ygtelm, .css-network-a4f9hb, .css-network-olndn3,
+	.css-network-aodnvp {
+		&:not(#ctp) {
+			background-color: var(--ctp-base);
+		}
+	}
+	.css-network-x0p9r0, .css-network-13rooib, .css-network-bib04o,
+	.css-network-3r61bo, .css-network-f3cr93, .css-network-wv90kt,
+	.css-network-cezby2, .css-network-11xf7ky,
+	:is(.css-network-f3cr93, .css-network-wv90kt) [data-uic-component="Disclosure.Trigger"],
+	:is(.css-network-ofjnn6, .css-network-4e193m) [data-testid="LOGS_CRITICAL_LOG_ROW_ID"] {
+		&:not(#ctp) {
+			background-color: var(--ctp-mantle);
+		}
 	}
 	/* The buttons on the map of the topology */
 	[class*="group__"][class*="vertical__"]:has(> button):not(#ctp) {
