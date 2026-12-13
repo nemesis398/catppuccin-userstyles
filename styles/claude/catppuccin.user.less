@@ -48,6 +48,12 @@
  * 2026-12 it also reads the role tokens. All of it is covered below. (The
  * main app now carries data-theme="claude", which matches none of these.)
  *
+ * An artifact opened on its own (claude.ai/artifact/...) is a small page
+ * without any of those marks: html carries data-frame-uuid, and data-mode
+ * only at times. Its bar has a few variables of its own (--bg, --fg) and
+ * nested .cds-root elements for buttons and menus. The artifact and its
+ * toolbar sit in a frame from claudeusercontent.com, which is not styled.
+ *
  * Which flavor shows follows Claude's appearance setting (Settings >
  * Appearance): Dark uses your Dark Flavor, Light your Light Flavor, and
  * System follows your OS.
@@ -69,6 +75,16 @@
 	}
 	#claude.design(dark; light; @darkFlavor; dark);
 	#claude.design(light; dark; @lightFlavor; light);
+	@media screen and (prefers-color-scheme: dark) {
+		#claude.artifact(~':not([data-mode])'; @darkFlavor; dark);
+	}
+	@media screen and (prefers-color-scheme: light) {
+		#claude.artifact(~':not([data-mode])'; @lightFlavor; light);
+	}
+	@media screen {
+		#claude.artifact(~'[data-mode="dark"]'; @darkFlavor; dark);
+		#claude.artifact(~'[data-mode="light"]'; @lightFlavor; light);
+	}
 	#claude.square(@squareCorners);
 	#claude.flat(@flat);
 }
@@ -489,6 +505,51 @@
 		}
 
 		#claude.code(~'[data-mode="@{m}"]');
+	}
+
+	/* An artifact opened on its own. @mode is the condition on html. The
+	   repeated selectors outrank Claude's (0,2,1) on html and (0,5,0) on the
+	   roots. Print keeps Claude's light page, so the calls say screen. */
+	.artifact(@mode; @flavor; @dir) {
+		#claude.colors();
+		@root: ~'html[data-frame-uuid][data-frame-uuid]@{mode}';
+
+		@{root} {
+			--bg: @base;
+			--page: @base;
+			--surf: @base;
+			--fg: @text;
+			--mut: @subtext0;
+			--spin: @placeholder;
+			--line: @surface0;
+			--div: @surface0;
+			--bord: @surface2;
+			--capsule-line: @surface2;
+			--hov: @surface0;
+			--primary: @accent;
+			--primary-hov: @accent-hover;
+			--sec: @surface0;
+			--sec-hov: @surface1;
+			--picto: @overlay1;
+		}
+		@{root} :is(#hdr, #top-edge) {
+			background-color: @mantle;
+		}
+		@{root} .cds-root.cds-root.cds-root {
+			#lib.defaults();
+			#claude.scale(@dir);
+			#claude.tints(@dir);
+			#claude.roles();
+			#claude.fizzy();
+			--cds-clay: @accent;
+			--cds-clay-emphasized: @accent;
+			--cds-on-brand: @on-accent;
+		}
+		@{root} ::selection {
+			background-color: @accent;
+			color: @on-accent;
+		}
+		#claude.parts(@root);
 	}
 
 	/* Parts that need more than a token. @root carries the mode. */

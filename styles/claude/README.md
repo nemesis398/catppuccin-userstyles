@@ -19,6 +19,7 @@ Two settings, both off by default.
 
 ## Known gaps
 
+- An artifact opened on its own (claude.ai/artifact/…) has the colors in its top bar and the bar's menus only. The canvas and the toolbars around the artifact sit in a frame from claudeusercontent.com and keep Claude's gray.
 - The pixel mascot on the start page of Claude Code keeps its orange and gray.
 
 - Claude changes its design tokens often. The style was last fitted to build `2b4f74e89f` (2026-12); a newer build can leave parts in Claude's own colors until the style catches up.
