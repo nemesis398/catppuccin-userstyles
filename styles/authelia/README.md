@@ -16,7 +16,7 @@ Which color a part gets follows the [color guide](../../docs/colors.md). It diff
 
 ## How it is built
 
-Since 4.39 the portal has been built with Tailwind, and Authelia sets its colors as variables per theme on the `data-theme` attribute of both `<html>` and `<body>`. The style sets those variables per flavor: the page in base, cards and menus in mantle, borders in surface1, buttons and focus rings in your accent. Authelia's pink-red secondary color (the Logout and Methods buttons) becomes maroon, because Latte's pink stays below 3:1 on the page. Success, warning, error and info take green, yellow, red and blue.
+Since 4.39 the portal has been built with Tailwind, and Authelia sets its colors as variables per theme on the `data-theme` attribute of both `<html>` and `<body>`. The style sets those variables per flavor: the page and menus in base, cards in mantle, their borders in surface0, buttons and focus rings in your accent. Authelia's pink-red secondary color (the Logout and Methods buttons) becomes maroon, because Latte's pink stays below 3:1 on the page. Success, warning, error and info take green, peach, red and blue.
 
 Some colors bypass those variables and are set by hand:
 

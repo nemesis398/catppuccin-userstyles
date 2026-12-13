@@ -147,6 +147,27 @@ function checkSelection(body, errors) {
 	if (!code.includes("::selection")) errors.push("no ::selection; marked text is the accent");
 }
 
+// A pseudo-element inside :not() or :is() makes the whole selector invalid,
+// and the browser drops the rule without a word.
+function checkSelectors(output, errors) {
+	const css = output.replace(/\/\*[\s\S]*?\*\//g, "");
+	for (const m of css.matchAll(/:(?:not|is)\(/g)) {
+		const start = m.index + m[0].length;
+		let depth = 1;
+		let end = start;
+		while (depth && end < css.length) {
+			if (css[end] === "(") depth++;
+			if (css[end] === ")") depth--;
+			end++;
+		}
+		const inside = css.slice(start, end - 1);
+		if (inside.includes("::")) {
+			errors.push(`pseudo-element inside ${m[0].slice(0, -1)}(): ${inside.match(/[^\s,(]*::[\w-]+/)[0]}`);
+			return;
+		}
+	}
+}
+
 function checkPrivate(src, errors) {
 	src.split("\n").forEach((line, i) => {
 		for (const re of PRIVATE) if (re.test(line)) errors.push(`line ${i + 1}: private string ${re}`);
@@ -206,6 +227,7 @@ async function checkStyle(slug, lib) {
 			if (!css.includes("@-moz-document")) errors.push(`${JSON.stringify(overrides)}: output has no @-moz-document`);
 			for (const s of SWITCHES) if (overrides[s] && css === plain) errors.push(`${s} changes nothing`);
 			plain ??= css;
+			if (overrides.squareCorners || overrides.flat) checkSelectors(css, errors);
 			if (overrides.urls && !css.includes(URLS_REGEXP)) errors.push(`urls "${URLS_SAMPLE}": output lacks ${URLS_REGEXP}`);
 		} catch (e) {
 			// Less counts lines in prefix + body; map back to the file. For an

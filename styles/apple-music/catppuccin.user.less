@@ -333,8 +333,8 @@
 			--tracklistBadgeBackgroundColor: @surface1;
 		}
 
-		/* Play and main action buttons in dark album headers (Apple: (0,2,0)) */
-		html .container-detail-header--dark-layout :is(.headings, .primary-actions__button--cta-button, .primary-actions__button--play, .truncate-wrapper) {
+		/* Play and main action buttons in album headers (Apple: (0,2,0)) */
+		html :is(.container-detail-header--dark-layout, .container-detail-header--light-layout) :is(.headings, .primary-actions__button--cta-button, .primary-actions__button--play, .truncate-wrapper) {
 			--button-pill-color: @on-accent;
 			--button-pill-background-color: @accent;
 			--button-action-background-color: @accent;
@@ -368,12 +368,12 @@
 		}
 		html .dropdown-button.dropdown-button {
 			background-color: @mantle !important;
-			color: @text;
+			color: @text !important;
 			border-color: @surface2 !important;
 		}
 		html .select-button.select-button {
 			background-color: @accent;
-			color: @on-accent;
+			color: @on-accent !important;
 		}
 
 		#apple.square(@squareCorners);
@@ -382,9 +382,10 @@
 }
 
 #apple {
-	/* Round stays what says something by being round: people's pictures. */
+	/* Round stays what says something by being round: people's pictures,
+	   which Apple calls ellipse, user and circular. */
 	.square(@on) when (@on = 1) {
-		*:not(#ctp, [class*="circle"], [class*="avatar"], [class*="profile"]) {
+		*:not(#ctp, [class*="ellipse"], [class*="ellipse"] *, [class*="circular"], [class*="circular"] *, .user, .user *) {
 			&, &::before, &::after {
 				border-radius: 0 !important;
 			}
@@ -395,7 +396,8 @@
 	   The player and the volume popover live in shadow roots and read the
 	   same tokens, but their own blur is out of reach. */
 	.flat(@on; @base; @mantle; @surface0; @text) when (@on = 1) {
-		html:root {
+		/* Album pages set the tokens again on .app-container. */
+		html:root, html .app-container.app-container.app-container.app-container.app-container {
 			--fallbackMaterialBG: @base;
 			--shelfBG: mix(@text, @base, 5%);
 			--glassMaterialBackground: @mantle;

@@ -52,10 +52,14 @@
 	   navigation. :not(#ctp) outranks the site's own !important. */
 	#moodle {
 		.square(@on) when (@on = 1) {
-			*:not(#ctp, .userpicture, .userpicture *, .avatar, .avatar *, .rounded-circle, [type="radio"], .custom-radio *, .custom-switch .custom-control-label::after, .spinner-border, .spinner-grow, .loading-icon *, .trafficlight) {
+			*:not(#ctp, .userpicture, .userpicture *, .avatar, .avatar *, .rounded-circle, [type="radio"], .custom-radio *, .custom-switch .custom-control-label, .spinner-border, .spinner-grow, .loading-icon *, .trafficlight) {
 				&, &::before, &::after {
 					border-radius: 0 !important;
 				}
+			}
+			/* The track of a switch; its ::after is the knob. */
+			.custom-switch:not(#ctp) .custom-control-label::before {
+				border-radius: 0 !important;
 			}
 		}
 
@@ -65,9 +69,9 @@
 			--bs-box-shadow: none;
 			--bs-box-shadow-sm: none;
 			--bs-box-shadow-lg: none;
-			.dropdown-menu, .popover, .modal-content, .toast, .card, .block, .navbar, .drawer, .tooltip-inner,
+			.dropdown-menu, .popover, .modal-content, .toast, .card, .block, .navbar, .drawer,
 			.tox .tox-menu, .tox .tox-dialog, .moodle-dialogue-base .moodle-dialogue-wrap, .format-tiles .tile,
-			.popover-region-container, .message-app, .btn, .courseindex .courseindex-item.pageitem:not(#ctp) {
+			.popover-region-container, .message-app, .btn:not(:focus, :focus-visible, .focus) {
 				box-shadow: none !important;
 			}
 			/* The bar of the secondary navigation is see-through on the site */
@@ -93,6 +97,7 @@
 		}
 		@hue: @catppuccin[@@flavor][@@accentColor];
 		@accent: .ink(@hue)[@r];
+		@lavender-ink: .ink(@lavender)[@r];
 		@on-accent: if(@flavor = latte, @base, @crust);
 		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		@disabled: if(@flavor = latte, @overlay2, @overlay0);
@@ -220,8 +225,8 @@
 		--bs-black: @crust;
 		--bs-black-rgb: #rgb(@crust)[@result];
 		--bs-main-navbar-background: @mantle;
-		--bs-link-focus-color: @lavender;
-		--bs-link-focus-color-rgb: #rgb(@lavender)[@result];
+		--bs-link-focus-color: @lavender-ink;
+		--bs-link-focus-color-rgb: #rgb(@lavender-ink)[@result];
 		--bs-secondary-bg-rgb: #rgb(@surface0)[@result];
 		--bs-tertiary-bg-rgb: #rgb(@mantle)[@result];
 		--bs-light-text-emphasis: @text;

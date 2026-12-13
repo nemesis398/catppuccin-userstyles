@@ -20,18 +20,18 @@ Which color a part gets follows the [color guide](../../docs/colors.md). It diff
 
 Two settings, both off by default.
 
-- **Square corners** takes off the rounding. Pictures of people keep their shape; the class names for those were guessed (`circle`, `avatar`, `profile`) and not seen live.
+- **Square corners** takes off the rounding. Pictures of people keep their shape.
 - **Flat** takes off shadows and blur and makes the glass tokens solid. The player and the volume popover sit in shadow roots, so their own blur and shadow stay.
 
 ## Known gaps
 
 - The play and "more" buttons that appear over artwork keep Apple's translucent dark overlay, and text printed on editorial artwork stays white. Both sit on pictures.
 - The music video player ships its own copy of the colors inside its shadow root and is not themed.
-- With the system in light mode, Apple gives albums with light artwork a light theme of their own. The style maps it like the dark one, but that case was not seen live (see below).
+- With the system in light mode, Apple gives albums with light artwork a light theme of their own. The style maps it like the dark one.
 
 ## Verified
 
 | Date | Pages | Result |
 |---|---|---|
 | 2026-10-29 | New (`/de/new`) and an album page with dark artwork, with the system in dark mode | No color outside the active flavor's palette on any visible element except the overlays on artwork listed above, in Mocha, Frappé, Macchiato and Latte. Latte was checked by building it as both flavors; Frappé and Macchiato by swapping the palette in the Mocha build. |
-| 2026-12-13 | Beta, signed out: the New page with the sidebar, the upsell and the country banner | The colors of the guide and no text below 3:1 in Mocha and Latte with the yellow accent, and with both switches on in Mocha, apart from the overlays on artwork and the disabled Continue button. Album and search pages, context menus, the signed-in player, the sheet and the Latte album theme were not looked at; Frappé and Macchiato were only compiled. |
+| 2026-12-13 | Beta, signed out: the New page with the sidebar, the upsell and the country banner | The colors of the guide and no text below 3:1 in Mocha and Latte with the yellow accent, and with both switches on in Mocha, apart from the overlays on artwork. An artist page for the round pictures, and an album page for Flat and the main button. Search pages, context menus, the signed-in player, and the sheet were not looked at; Frappé and Macchiato were only compiled. |

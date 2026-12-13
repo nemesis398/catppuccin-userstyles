@@ -376,6 +376,13 @@
 		border-color: var(--ctp-base) !important;
 	}
 
+	/* What floats gets an accent frame. */
+	.nav__dropdown.nav__dropdown,
+	.modal.modal {
+		outline: 1px solid var(--ctp-accent);
+		outline-offset: -1px;
+	}
+
 	#lt.square(@squareCorners);
 	#lt.flat(@flat);
 }
