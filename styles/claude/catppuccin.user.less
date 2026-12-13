@@ -2,7 +2,7 @@
 @name Claude Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/claude
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/claude
-@version 2026.12.02
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/claude/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for Claude and Claude Design. Follows Claude's appearance setting (Light, Dark, System).
@@ -13,6 +13,8 @@
 @var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
 @var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -46,9 +48,19 @@
  * 2026-12 it also reads the role tokens. All of it is covered below. (The
  * main app now carries data-theme="claude", which matches none of these.)
  *
+ * An artifact opened on its own (claude.ai/artifact/...) is a small page
+ * without any of those marks: html carries data-frame-uuid, and data-mode
+ * only at times. Its bar has a few variables of its own (--bg, --fg) and
+ * nested .cds-root elements for buttons and menus. The canvas and the
+ * toolbars sit in a frame from claudeusercontent.com whose html is a
+ * .cds-root, usually without data-mode. The artifact's own pages are further
+ * frames without that class, and no rule here reaches them.
+ *
  * Which flavor shows follows Claude's appearance setting (Settings >
  * Appearance): Dark uses your Dark Flavor, Light your Light Flavor, and
  * System follows your OS.
+ *
+ * Which color a part gets follows docs/colors.md in this repository.
  *
  * Structure and the code-block colors are derived from catppuccin/userstyles,
  * styles/claude (MIT, (c) Catppuccin Org).
@@ -65,6 +77,35 @@
 	}
 	#claude.design(dark; light; @darkFlavor; dark);
 	#claude.design(light; dark; @lightFlavor; light);
+	@media screen and (prefers-color-scheme: dark) {
+		#claude.artifact(~':is(:not([data-mode]), [data-mode="system"])'; @darkFlavor; dark);
+	}
+	@media screen and (prefers-color-scheme: light) {
+		#claude.artifact(~':is(:not([data-mode]), [data-mode="system"])'; @lightFlavor; light);
+	}
+	@media screen {
+		#claude.artifact(~'[data-mode="dark"]'; @darkFlavor; dark);
+		#claude.artifact(~'[data-mode="light"]'; @lightFlavor; light);
+	}
+	#claude.square(@squareCorners);
+	#claude.flat(@flat);
+}
+
+/* The frame around an artifact, see .frame(). Artifacts themselves come from
+   this domain too, so every rule here starts at html.cds-root. */
+@-moz-document domain("claudeusercontent.com") {
+	@media screen and (prefers-color-scheme: dark) {
+		#claude.frame(~':is(:not([data-mode]), [data-mode="system"])'; @darkFlavor; dark);
+	}
+	@media screen and (prefers-color-scheme: light) {
+		#claude.frame(~':is(:not([data-mode]), [data-mode="system"])'; @lightFlavor; light);
+	}
+	@media screen {
+		#claude.frame(~'[data-mode="dark"]'; @darkFlavor; dark);
+		#claude.frame(~'[data-mode="light"]'; @lightFlavor; light);
+	}
+	#claude.frame-square(@squareCorners);
+	#claude.frame-flat(@flat);
 }
 
 /* The mixins live in a namespace outside @-moz-document. Mixins return
@@ -76,6 +117,9 @@
 	   Hover shades get lighter on dark flavors and darker on Latte. */
 	.colors() {
 		#lib.palette();
+		/* Set by hand: #lib.defaults() adds a pale ::selection and a
+		   placeholder color that outrank the ones below. */
+		@scheme: if(@flavor = latte, light, dark);
 		@hv: if(@flavor = latte, -8%, 5%);
 		@hv2: if(@flavor = latte, -14%, 11%);
 		@on-accent: if(@flavor = latte, @base, @crust);
@@ -84,7 +128,17 @@
 		@red-hover: lighten(@red, @hv);
 		@red-active: lighten(@red, @hv2);
 		@green-hover: lighten(@green, @hv);
-		@yellow-hover: lighten(@yellow, @hv);
+		@peach-hover: lighten(@peach, @hv);
+		/* Faint text, and hues as text: Latte's own are too light to read. */
+		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
+		@disabled: if(@flavor = latte, @overlay2, @overlay0);
+		@ink: if(@flavor = latte, 45%, 0%);
+		@green-ink: mix(@text, @green, @ink);
+		@peach-ink: mix(@text, @peach, @ink);
+		@yellow-ink: mix(@text, @yellow, @ink);
+		@teal-ink: mix(@text, @teal, @ink);
+		@pink-ink: mix(@text, @pink, @ink);
+		@lavender-ink: mix(@text, @lavender, @ink);
 		@blue-hover: lighten(@blue, @hv);
 		@blue-active: lighten(@blue, @hv2);
 		@lavender-hover: lighten(@lavender, @hv);
@@ -160,7 +214,7 @@
 		#claude.step(300; @surface2);
 		#claude.step(350; mix(@overlay0, @surface2, 50%));
 		#claude.step(400; @overlay0);
-		#claude.step(450; @overlay1);
+		#claude.step(450; @placeholder);
 		#claude.step(500; @overlay2);
 		#claude.step(550; mix(@subtext0, @overlay2, 50%));
 		#claude.step(600; @subtext0);
@@ -216,11 +270,11 @@
 		--cds-role-success-700: mix(@green, @base, 45%);
 		--cds-role-success-800: mix(@green, @base, 20%);
 		--cds-role-success-on: @on-accent;
-		--cds-role-warning-200: @yellow;
-		--cds-role-warning-250: @yellow-hover;
-		--cds-role-warning-300: @yellow;
-		--cds-role-warning-700: mix(@yellow, @base, 45%);
-		--cds-role-warning-800: mix(@yellow, @base, 20%);
+		--cds-role-warning-200: @peach;
+		--cds-role-warning-250: @peach-hover;
+		--cds-role-warning-300: @peach;
+		--cds-role-warning-700: mix(@peach, @base, 45%);
+		--cds-role-warning-800: mix(@peach, @base, 20%);
 		--cds-role-warning-on: @on-accent;
 		#claude.hsl(--cds-hsl-red-200; @red);
 		#claude.hsl(--cds-hsl-red-350; @red);
@@ -245,7 +299,8 @@
 	.tint(@name; @c; @weights) {
 		@steps: 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 810, 820, 830, 840, 850, 860, 870, 880, 890, 900;
 		each(@steps, {
-			--cds-@{name}-@{value}: mix(@c, @base, extract(@weights, @index));
+			/* Light mode writes with the steps from 600 on. */
+			--cds-@{name}-@{value}: mix(@text, mix(@c, @base, extract(@weights, @index)), if((@value >= 600) and (@dir = light), @ink, 0%));
 		});
 	}
 	.tint-all(@weights) {
@@ -265,29 +320,32 @@
 		#claude.tint-all(8%, 10%, 12%, 14%, 16%, 18%, 20%, 22%, 25%, 28%, 32%, 38%, 45%, 60%, 80%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%;);
 	}
 
-	/* Fizzy-lake color tokens. Surfaces follow catppuccin/userstyles: page on
-	   base, sidebar on mantle, raised elements on surface0. Borders and
-	   translucent fills are text at Claude's own alpha. */
+	/* Fizzy-lake color tokens. The page and menus are base, the sidebar is
+	   mantle, buttons are surface0. Rows take surface0 under the pointer and
+	   surface1 when selected. Borders are text at Claude's own alpha. */
 	.fizzy() {
 		--cds-surface-1: @base;
 		--cds-surface-2: @mantle;
 		--cds-surface-3: @surface0;
-		--cds-surface-popover: @surface0;
+		--cds-surface-popover: @base;
+		--cds-segmented-control-thumb: @surface1;
+		--cds-tooltip-bg: @mantle;
 		--cds-surface-sidebar: @mantle;
 		--cds-fizzy-lake-color-sidebar: @mantle;
 		--cds-fizzy-lake-color-card-hover: @surface0;
 
 		--cds-text-primary: @text;
 		--cds-text-secondary: @subtext0;
-		--cds-text-muted: @overlay1;
+		--cds-text-muted: @placeholder;
+		--cds-text-placeholder: @placeholder;
 		--cds-text-stays-secondary: @subtext0;
-		--cds-text-button-disabled: @overlay0;
-		--cds-text-button-icon-disabled: @overlay0;
+		--cds-text-button-disabled: @disabled;
+		--cds-text-button-icon-disabled: @disabled;
 		--cds-fizzy-lake-color-secondary: @subtext0;
 		--cds-fizzy-lake-color-plain-secondary: @subtext0;
 		--cds-fizzy-lake-color-plain-muted: @subtext0;
-		--cds-fizzy-lake-color-tertiary: @overlay1;
-		--cds-fizzy-lake-color-icon-only-disabled: @overlay0;
+		--cds-fizzy-lake-color-tertiary: @placeholder;
+		--cds-fizzy-lake-color-icon-only-disabled: @disabled;
 
 		/* The ink that borders and washes are mixed from */
 		--cds-wash-ink: @text;
@@ -297,34 +355,35 @@
 		--cds-fizzy-lake-color-composer-ring: fade(@text, 8%);
 		--cds-fizzy-lake-color-banner-line: fade(@text, 20%);
 		--cds-fizzy-lake-color-message-line: fade(@text, 10%);
-		--cds-fizzy-lake-color-selected-hover: fade(@text, 22%);
+		--cds-fizzy-lake-color-selected-hover: @surface1;
 		--cds-fizzy-lake-color-card-link: fade(@text, 3%);
 		--cds-fizzy-lake-color-card-link-hover: fade(@text, 5%);
 		--cds-fizzy-lake-color-card-link-pressed: fade(@text, 7.5%);
-		--cds-fill-secondary: fade(@text, 15%);
-		--cds-fill-secondary-hover: fade(@text, 22%);
+		--cds-fill-secondary: @surface0;
+		--cds-fill-secondary-hover: @surface1;
 		--cds-fill-secondary-layer: fade(@text, 7.5%);
-		--cds-fill-ghost-hover: fade(@text, 7.5%);
-		--cds-fill-ghost-selected: fade(@text, 15%);
+		--cds-fill-ghost-hover: @surface0;
+		--cds-fill-ghost-selected: @surface1;
 		/* The same two as color-mix() arguments, "color weight" */
-		--cds-fill-ghost-hover--mix: ~"@{text} 7.5%";
-		--cds-fill-ghost-selected--mix: ~"@{text} 15%";
-		--cds-fill-button-ghost-hover: fade(@text, 7.5%);
+		--cds-fill-ghost-hover--mix: ~"@{surface0} 100%";
+		--cds-fill-ghost-selected--mix: ~"@{surface1} 100%";
+		--cds-fill-button-ghost-hover: fade(@text, 7.5%); // a wash, so it shows on hovered rows too
 		--cds-fill-button-layer: fade(@text, 7.5%);
 		--cds-fill-disabled: fade(@text, 5%);
-		--cds-bg-neutral-hover: fade(@text, 7.5%);
+		--cds-bg-neutral-hover: @surface0;
 
 		/* Solid fills. Pastel fills need dark ink, Latte fills light ink. */
-		--cds-fill-primary: @text;
-		--cds-fill-primary-hover: @subtext1;
-		--cds-on-primary: @base;
+		--cds-fill-primary: @accent;
+		--cds-fill-primary-hover: @accent-hover;
+		--cds-on-primary: @on-accent;
+		--cds-fill-brand-icon-only: @accent;
 		--cds-fill-accent-hover: @accent-hover;
 		--cds-fill-danger: @red;
 		--cds-fill-danger-hover: @red-hover;
 		--cds-fill-success: @green;
 		--cds-fill-success-hover: @green-hover;
-		--cds-fill-warning: @yellow;
-		--cds-fill-warning-hover: @yellow-hover;
+		--cds-fill-warning: @peach;
+		--cds-fill-warning-hover: @peach-hover;
 		--cds-fill-pro: @lavender;
 		--cds-fill-pro-hover: @lavender-hover;
 		--cds-fill-tint-red: @red;
@@ -338,28 +397,28 @@
 
 		/* Status text, borders and backgrounds */
 		--cds-text-danger: @red;
-		--cds-text-success: @green;
-		--cds-text-warning: @yellow;
-		--cds-text-pro: @lavender;
+		--cds-text-success: @green-ink;
+		--cds-text-warning: @peach-ink;
+		--cds-text-pro: @lavender-ink;
 		--cds-border-danger: fade(@red, 22%);
 		--cds-border-success: fade(@green, 22%);
-		--cds-border-warning: fade(@yellow, 15%);
+		--cds-border-warning: fade(@peach, 22%);
 		--cds-border-pro: fade(@lavender, 22%);
-		--cds-bg-danger: fade(@red, 12%);
+		--cds-bg-danger: fade(@red, 15%);
 		--cds-bg-danger-layer: fade(@red, 6%);
-		--cds-bg-success: fade(@green, 12%);
-		--cds-bg-warning: fade(@yellow, 8%);
+		--cds-bg-success: fade(@green, 15%);
+		--cds-bg-warning: fade(@peach, 15%);
 		--cds-bg-pro: fade(@lavender, 12%);
 
 		/* Tints (tags, badges, highlights) */
 		--cds-text-tint-red: @red;
-		--cds-text-tint-orange: @peach;
-		--cds-text-tint-yellow: @yellow;
-		--cds-text-tint-green: @green;
-		--cds-text-tint-aqua: @teal;
+		--cds-text-tint-orange: @peach-ink;
+		--cds-text-tint-yellow: @yellow-ink;
+		--cds-text-tint-green: @green-ink;
+		--cds-text-tint-aqua: @teal-ink;
 		--cds-text-tint-blue: @blue;
 		--cds-text-tint-violet: @mauve;
-		--cds-text-tint-magenta: @pink;
+		--cds-text-tint-magenta: @pink-ink;
 		--cds-bg-tint-red: fade(@red, 12%);
 		--cds-bg-tint-orange: fade(@peach, 12%);
 		--cds-bg-tint-yellow: fade(@yellow, 8%);
@@ -390,7 +449,7 @@
 		   redeclares the stock scales on: (0,4,1) against (0,4,0). */
 		html.cds-root[data-mode="@{m}"],
 		html[data-mode="@{m}"] .cds-root:not([data-mode="@{o1}"]):not([data-mode="@{o2}"]) {
-			#lib.defaults();
+			color-scheme: @scheme;
 			scrollbar-color: @surface2 transparent;
 			#claude.scale(@dir);
 			#claude.tints(@dir);
@@ -420,7 +479,8 @@
 			--cds-surface-1: @base;
 			--cds-text-primary: @text;
 			--cds-text-secondary: @subtext0;
-			--cds-text-muted: @overlay1;
+			--cds-text-muted: @placeholder;
+			--cds-text-placeholder: @placeholder;
 			--muted-as-secondary: @subtext0;
 			color: @text;
 		}
@@ -452,14 +512,12 @@
 			#claude.hsl(--df-z6; @subtext0);
 		}
 
-		html[data-mode="@{m}"] ::selection {
-			background-color: fade(@accent, 30%);
-		}
-
 		/* Logo, if it still uses the hard-coded clay class */
 		html[data-mode="@{m}"] div.text-\[\#D97757\] { // ctp-allow: Claude's class name
 			color: @accent !important;
 		}
+
+		#claude.parts(~'html[data-mode="@{m}"]');
 
 		/* Letter avatars put gray-0 ink on a solid tint step (bg-orange-450).
 		   gray-0 is white in Claude and near text here, which a pastel fill
@@ -472,12 +530,219 @@
 		#claude.code(~'[data-mode="@{m}"]');
 	}
 
+	/* An artifact opened on its own. @mode is the condition on html. The
+	   repeated selectors outrank Claude's (0,2,1) on html and (0,5,0) on the
+	   roots. Print keeps Claude's light page, so the calls say screen. */
+	.artifact(@mode; @flavor; @dir) {
+		#claude.colors();
+		@root: ~'html[data-frame-uuid][data-frame-uuid]@{mode}';
+
+		@{root} {
+			--bg: @base;
+			--page: @base;
+			--surf: @base;
+			--fg: @text;
+			--mut: @subtext0;
+			--spin: @placeholder;
+			--line: @surface0;
+			--div: @surface0;
+			--bord: @surface2;
+			--capsule-line: @surface2;
+			--hov: @surface0;
+			--primary: @accent;
+			--primary-hov: @accent-hover;
+			--sec: @surface0;
+			--sec-hov: @surface1;
+			--picto: @overlay1;
+		}
+		@{root} :is(#hdr, #top-edge) {
+			background-color: @mantle;
+		}
+		@{root} .cds-root.cds-root.cds-root {
+			#claude.tokens(@dir);
+		}
+		#claude.parts(@root);
+	}
+
+	/* Every token at once, for roots that need no finer split. */
+	.tokens(@dir) {
+		color-scheme: @scheme;
+		#claude.scale(@dir);
+		#claude.tints(@dir);
+		#claude.roles();
+		#claude.fizzy();
+		--cds-clay: @accent;
+		--cds-clay-emphasized: @accent;
+		--cds-on-brand: @on-accent;
+	}
+
+	/* The canvas and toolbars around an artifact. @mode is the condition on
+	   html. Claude's own rules go up to (0,5,0) here, these start at (0,5,1).
+	   The named colors of the canvas (--t-oat, --t-sky and so on) are what
+	   people draw with, so they stay. */
+	.frame(@mode; @flavor; @dir) {
+		#claude.colors();
+		@root: ~'html.cds-root.cds-root.cds-root.cds-root@{mode}';
+
+		@{root},
+		@{root} .cds-root.cds-root {
+			#claude.tokens(@dir);
+			--om-bg-canvas: @base;
+			--t-bg-warm: @base;
+			--t-strip: @mantle;
+			--cds-bg-accent: fade(@accent, 12%);
+			--cds-bg-accent-muted: fade(@accent, 10%);
+			--cds-bg-accent-layer: fade(@accent, 6%);
+			--cds-border-accent: fade(@accent, 22%);
+			--cds-bg-editor-selection: fade(@accent, 50%);
+			--mc-picked-words: fade(@accent, 50%);
+			--table-control-picked: fade(@accent, 16%);
+			--table-control-surface: mix(@accent, @base, 16%);
+			--table-control-over: mix(@accent, @base, 34%);
+			--table-control-ink: @accent;
+			--table-control-ink-over: @accent-hover;
+		}
+		@{root},
+		@{root} body,
+		@{root} .bg-page {
+			background-color: @base;
+		}
+		@{root} .tb-root,
+		@{root} [data-cds="Surface"][role="toolbar"] {
+			background-color: @mantle;
+		}
+		#claude.parts(@root);
+	}
+
+	/* The two switches inside that frame. Shapes on the canvas are content,
+	   so only toolbars, menus and dialogs lose their rounding. */
+	.frame-square(@on) when (@on = 1) {
+		html.cds-root :is([role="toolbar"], [role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], .shadow-panel) {
+			&,
+			*:not([data-cds="Avatar"], [data-cds="Avatar"] *, .sb-dot, [data-cds="Switch"] *, [data-cds="Spinner"], [data-cds="Pulse"], [type="radio"]) {
+				&, &::before, &::after {
+					border-radius: 0 !important;
+				}
+			}
+		}
+	}
+	.frame-flat(@on) when (@on = 1) {
+		html.cds-root.cds-root,
+		html.cds-root .cds-root.cds-root {
+			#claude.no-shadows();
+		}
+		html.cds-root :is([role="toolbar"], [role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], .shadow-panel) {
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
+	}
+
+	/* Parts that need more than a token. @root carries the mode. */
+	.parts(@root) {
+		@{root} ::selection {
+			background-color: @accent;
+			color: @on-accent;
+		}
+
+		/* The message box shares its token with menus. It is a text field.
+		   The second selector is the box the page shell shows while loading. */
+		@{root} [data-cds="ChatComposer"],
+		@{root} .rounded-composer.bg-surface-popover {
+			--cds-surface-popover: @mantle;
+		}
+		@{root} [data-cds="ChatComposer"] [role="presentation"]:has([data-cds="ChatComposerEditor"]),
+		@{root} .rounded-composer.bg-surface-popover {
+			--ring: inset 0 0 0 1px @surface2;
+			&:focus-within {
+				--ring: inset 0 0 0 1px @accent;
+			}
+		}
+		@{root} .rounded-composer.bg-surface-popover {
+			box-shadow: ~"var(--ring)";
+		}
+
+		/* What floats gets an accent frame: menus draw theirs as a ring in
+		   the shadow, dialogs as a border. */
+		@{root} .bg-surface-popover.shadow-panel {
+			--cds-ring-color: @accent;
+		}
+		@{root} .bg-surface-popover.shadow-2xl {
+			border: 1px solid @accent;
+		}
+
+		/* A selected row keeps its color under the pointer. */
+		@{root} .sb-row:is([aria-current], [data-chosen="true"]):hover {
+			background-image: none;
+		}
+
+		/* Tooltips, which Claude draws near black in both modes. */
+		@{root} [role="tooltip"] {
+			background: @mantle;
+			box-shadow: inset 0 0 0 1px @surface0;
+			color: @text;
+			> kbd {
+				color: @subtext0;
+			}
+		}
+
+		/* Your initial in the sidebar sits on a pastel fill. */
+		@{root} [data-testid="user-menu-button"] b {
+			color: @on-accent;
+		}
+
+		/* The spark beside the greeting. */
+		@{root} [class*="--greeting-spark-gap"] svg path {
+			fill: @accent;
+		}
+	}
+
+	/* Round stays what says something by being round: people's avatars,
+	   status dots, radio buttons, the knob of a switch. LanguageTool draws
+	   its own widgets into the page; they are not Claude's. */
+	.square(@on) when (@on = 1) {
+		*:not([data-cds="Avatar"], [data-cds="Avatar"] *, [data-testid="user-menu-button"] b, .sb-dot, [data-cds="Switch"] *, [data-cds="Spinner"], [data-cds="Pulse"], [type="radio"], [class^="lt-"]) {
+			&, &::before, &::after {
+				border-radius: 0 !important;
+			}
+		}
+	}
+
+	.no-shadows() {
+		--cds-shadow-color: transparent !important;
+		--cds-shadow-sm: 0 0 transparent !important;
+		--cds-shadow-md: 0 0 transparent !important;
+		--cds-shadow-lg: 0 0 transparent !important;
+		--cds-shadow-popover: 0 0 transparent !important;
+	}
+
+	/* Frames and focus rings are box shadows too, so only the colors of the
+	   real shadows go, not the property. A class that draws a ring and a
+	   shadow in one keeps both. */
+	.flat(@on) when (@on = 1) {
+		html .cds-root.cds-root, html.cds-root.cds-root {
+			#claude.no-shadows();
+		}
+		[class*="shadow-"]:not([class*="0_0_0_"], [class*="0px_0px_0px_"]) {
+			--tw-shadow-color: transparent !important;
+		}
+		[data-cds="ChatComposer"] [role="presentation"]:has([data-cds="ChatComposerEditor"]) {
+			box-shadow: ~"var(--ring)" !important;
+		}
+		*, *::before, *::after {
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
+		[class] > header::before {
+			background: var(--ground, transparent) !important;
+		}
+	}
+
 	/* Claude Design: html[data-theme] instead of data-mode */
 	.design(@t; @other; @flavor; @dir) {
 		#claude.colors();
 
 		html[data-theme="@{t}"] .cds-root:not([data-mode="@{other}"]) {
-			#lib.defaults();
+			color-scheme: @scheme;
 			scrollbar-color: @surface2 transparent;
 			#claude.scale(@dir);
 			#claude.tints(@dir);
@@ -494,29 +759,27 @@
 			--cds-clay-emphasized: @accent;
 			--cds-on-brand: @on-accent;
 		}
-		html[data-theme="@{t}"] ::selection {
-			background-color: fade(@accent, 30%);
-		}
+		#claude.parts(~'html[data-theme="@{t}"]');
 
 		/* App chrome. Claude declares these on [data-theme] (0,1,0);
 		   html[data-theme] is (0,1,1). */
 		html[data-theme="@{t}"] {
 			color-scheme: if(@flavor = latte, light, dark);
 			--om-bg-app: @base;
-			--om-bg-panel: mix(@surface0, @base, 37%);
-			--om-bg-surface: @surface0;
-			--om-bg-elevated: @surface0;
-			--om-bg-hover: fade(@text, 13%);
-			--om-bg-hover-opaque: color-mix(in srgb, @text 13%, var(--om-bg-surface));
-			--om-bg-active: mix(@surface0, @surface1, 50%);
-			--om-bg-selected: mix(@accent, @surface0, 20%);
+			--om-bg-panel: @mantle;
+			--om-bg-surface: @mantle;
+			--om-bg-elevated: @base;
+			--om-bg-hover: @surface0;
+			--om-bg-hover-opaque: @surface0;
+			--om-bg-active: @surface1;
+			--om-bg-selected: @surface1;
 			--om-bg-muted: mix(@surface0, @base, 50%);
 			--om-bg-stripe: fade(@text, 2%);
 			--om-bg-tint-design-system: mix(@red, @base, 15%);
 			--om-bg-tint-template: mix(@lavender, @base, 15%);
-			--om-bg-primary-tab-bar: @surface0;
-			--om-bg-secondary-tab-bar: fade(@mantle, 69%);
-			--om-bg-error-tint: fade(@red, 12%);
+			--om-bg-primary-tab-bar: @mantle;
+			--om-bg-secondary-tab-bar: @mantle;
+			--om-bg-error-tint: fade(@red, 15%);
 			--om-bg-intro-splash: @mantle;
 			--om-bg-thumb: @surface1;
 			--om-bg-scrim: fade(@crust, 60%);
@@ -524,16 +787,16 @@
 			--om-border-card: fade(@text, 14%);
 			--om-border-default: fade(@text, 12%);
 			--om-border-strong: fade(@text, 24%);
-			--om-border-focus: fade(@accent, 50%);
-			--om-border-modal: fade(@text, 12%);
+			--om-border-focus: @accent;
+			--om-border-modal: @accent;
 			--om-text-primary: @text;
 			--om-text-prose: @subtext1;
 			--om-text-secondary: @subtext0;
 			--om-text-tertiary: @overlay2;
-			--om-text-disabled: @overlay0;
+			--om-text-disabled: @disabled;
 			--om-text-design-system-badge: @maroon;
 			--om-text-inverse: @base;
-			--om-text-link: @blue;
+			--om-text-link: @accent;
 			--om-accent-primary: @accent;
 			--om-accent-primary-bg: fade(@accent, 16%);
 			--om-accent-primary-tint: fade(@accent, 6%);
@@ -545,7 +808,7 @@
 			--om-accent-success: @green;
 			--om-accent-success-active: @green-hover;
 			--om-accent-sage: @teal;
-			--om-accent-warning: @yellow;
+			--om-accent-warning: @peach;
 			--om-accent-error: @red;
 			--om-accent-error-hover: @red-hover;
 			--om-accent-error-active: @red-active;

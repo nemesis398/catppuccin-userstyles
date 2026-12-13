@@ -12,7 +12,20 @@ codeberg.org is not matched. Use Catppuccin's [Codeberg style](https://github.co
 
 The style follows your system: Dark Flavor when it is dark, Light Flavor when it is light. It replaces whichever built-in theme is selected in your Forgejo account settings, so that choice no longer matters.
 
+## Colors
+
+Which color a part gets follows the [color guide](../../docs/colors.md). It differs from Catppuccin's theme, which puts the page on crust and menus on surface0: here the page and menus are base, menus have an accent frame, and the header, cards, code and fields are mantle.
+
+## Square corners and Flat
+
+Two settings, both off by default.
+
+- **Square corners** takes off the rounding. Avatars, status dots, radio buttons and the knob of a switch keep their shape.
+- **Flat** takes off shadows and blur. The dark layer behind a dialog stays.
+
 ## Known gaps
+
+- In Latte, yellow and green code stays below 3:1 contrast, as low as 1.9:1 on a changed line. Those are Latte's own colors, set by the Catppuccin theme.
 
 - The language bar on a repository's home page keeps the usual per-language colors.
 - Repository labels keep the colors they were created with.
@@ -22,5 +35,6 @@ The style follows your system: Dark Flavor when it is dark, Light Flavor when it
 | Date | Forgejo | Pages | Result |
 |---|---|---|---|
 | 2026-10-29 | 17.0.0 | dashboard, repository home, pull request and Actions lists, a commit diff, a file view, an Actions run with its log | No color outside the active flavor's palette on any visible element in Mocha, Frappé, Macchiato and Latte, apart from the language bar and the accent shades that the Catppuccin theme derives itself (checked checkboxes, the primary button's border, help text). |
+| 2026-12-13 | 17.0.1 | repository home, a commit diff, a file view, an empty issue list, the menus of the header and of a button | The colors of the guide and no text below 3:1 in Mocha with both switches on. Latte on the repository home and the diff, with only the gap above. The changed rules were added to the page next to the installed style, not through Stylus. Dialogs, toasts, tooltips, message boxes and the Actions log were not looked at; Frappé and Macchiato were only compiled. |
 
 No screenshots, because the instance it was checked on is private.
