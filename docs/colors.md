@@ -38,6 +38,8 @@ Rows are never tinted with the accent. A list has at most one accent fill.
 
 ## Text
 
+A button that rests on `surface0` goes to `surface1` under the pointer.
+
 `text` is for reading, `subtext1` for labels, `subtext0` for dates and captions, `overlay1` for placeholders, `overlay0` for what is disabled. Links are the accent.
 
 ## States
@@ -60,6 +62,7 @@ Latte's hues are darker than its page, but not always dark enough to read. As te
 
 - Mix a light hue 45% toward `text` when it colors words. Keep it pure for icons and fills.
 - Placeholders and disabled text take `overlay2` (3.5:1) instead of `overlay1` and `overlay0`.
+- Mauve, red and blue carry the `base` text of a main button well. The pale accents do not: yellow reaches 2.3:1, pink 2.3:1 and green 3.0:1. No color of Latte reads well on them, so pick a darker accent for Latte.
 
 ## The two switches
 

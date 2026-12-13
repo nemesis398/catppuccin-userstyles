@@ -78,10 +78,10 @@
 	#claude.design(dark; light; @darkFlavor; dark);
 	#claude.design(light; dark; @lightFlavor; light);
 	@media screen and (prefers-color-scheme: dark) {
-		#claude.artifact(~':not([data-mode])'; @darkFlavor; dark);
+		#claude.artifact(~':is(:not([data-mode]), [data-mode="system"])'; @darkFlavor; dark);
 	}
 	@media screen and (prefers-color-scheme: light) {
-		#claude.artifact(~':not([data-mode])'; @lightFlavor; light);
+		#claude.artifact(~':is(:not([data-mode]), [data-mode="system"])'; @lightFlavor; light);
 	}
 	@media screen {
 		#claude.artifact(~'[data-mode="dark"]'; @darkFlavor; dark);
@@ -117,6 +117,9 @@
 	   Hover shades get lighter on dark flavors and darker on Latte. */
 	.colors() {
 		#lib.palette();
+		/* Set by hand: #lib.defaults() adds a pale ::selection and a
+		   placeholder color that outrank the ones below. */
+		@scheme: if(@flavor = latte, light, dark);
 		@hv: if(@flavor = latte, -8%, 5%);
 		@hv2: if(@flavor = latte, -14%, 11%);
 		@on-accent: if(@flavor = latte, @base, @crust);
@@ -129,8 +132,13 @@
 		/* Faint text, and hues as text: Latte's own are too light to read. */
 		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		@disabled: if(@flavor = latte, @overlay2, @overlay0);
-		@green-ink: if(@flavor = latte, mix(@text, @green, 45%), @green);
-		@peach-ink: if(@flavor = latte, mix(@text, @peach, 45%), @peach);
+		@ink: if(@flavor = latte, 45%, 0%);
+		@green-ink: mix(@text, @green, @ink);
+		@peach-ink: mix(@text, @peach, @ink);
+		@yellow-ink: mix(@text, @yellow, @ink);
+		@teal-ink: mix(@text, @teal, @ink);
+		@pink-ink: mix(@text, @pink, @ink);
+		@lavender-ink: mix(@text, @lavender, @ink);
 		@blue-hover: lighten(@blue, @hv);
 		@blue-active: lighten(@blue, @hv2);
 		@lavender-hover: lighten(@lavender, @hv);
@@ -206,7 +214,7 @@
 		#claude.step(300; @surface2);
 		#claude.step(350; mix(@overlay0, @surface2, 50%));
 		#claude.step(400; @overlay0);
-		#claude.step(450; @overlay1);
+		#claude.step(450; @placeholder);
 		#claude.step(500; @overlay2);
 		#claude.step(550; mix(@subtext0, @overlay2, 50%));
 		#claude.step(600; @subtext0);
@@ -291,7 +299,8 @@
 	.tint(@name; @c; @weights) {
 		@steps: 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 810, 820, 830, 840, 850, 860, 870, 880, 890, 900;
 		each(@steps, {
-			--cds-@{name}-@{value}: mix(@c, @base, extract(@weights, @index));
+			/* Light mode writes with the steps from 600 on. */
+			--cds-@{name}-@{value}: mix(@text, mix(@c, @base, extract(@weights, @index)), if((@value >= 600) and (@dir = light), @ink, 0%));
 		});
 	}
 	.tint-all(@weights) {
@@ -335,7 +344,7 @@
 		--cds-fizzy-lake-color-secondary: @subtext0;
 		--cds-fizzy-lake-color-plain-secondary: @subtext0;
 		--cds-fizzy-lake-color-plain-muted: @subtext0;
-		--cds-fizzy-lake-color-tertiary: @overlay1;
+		--cds-fizzy-lake-color-tertiary: @placeholder;
 		--cds-fizzy-lake-color-icon-only-disabled: @disabled;
 
 		/* The ink that borders and washes are mixed from */
@@ -358,7 +367,7 @@
 		/* The same two as color-mix() arguments, "color weight" */
 		--cds-fill-ghost-hover--mix: ~"@{surface0} 100%";
 		--cds-fill-ghost-selected--mix: ~"@{surface1} 100%";
-		--cds-fill-button-ghost-hover: @surface0;
+		--cds-fill-button-ghost-hover: fade(@text, 7.5%); // a wash, so it shows on hovered rows too
 		--cds-fill-button-layer: fade(@text, 7.5%);
 		--cds-fill-disabled: fade(@text, 5%);
 		--cds-bg-neutral-hover: @surface0;
@@ -390,7 +399,7 @@
 		--cds-text-danger: @red;
 		--cds-text-success: @green-ink;
 		--cds-text-warning: @peach-ink;
-		--cds-text-pro: @lavender;
+		--cds-text-pro: @lavender-ink;
 		--cds-border-danger: fade(@red, 22%);
 		--cds-border-success: fade(@green, 22%);
 		--cds-border-warning: fade(@peach, 22%);
@@ -403,13 +412,13 @@
 
 		/* Tints (tags, badges, highlights) */
 		--cds-text-tint-red: @red;
-		--cds-text-tint-orange: @peach;
-		--cds-text-tint-yellow: @yellow;
-		--cds-text-tint-green: @green;
-		--cds-text-tint-aqua: @teal;
+		--cds-text-tint-orange: @peach-ink;
+		--cds-text-tint-yellow: @yellow-ink;
+		--cds-text-tint-green: @green-ink;
+		--cds-text-tint-aqua: @teal-ink;
 		--cds-text-tint-blue: @blue;
 		--cds-text-tint-violet: @mauve;
-		--cds-text-tint-magenta: @pink;
+		--cds-text-tint-magenta: @pink-ink;
 		--cds-bg-tint-red: fade(@red, 12%);
 		--cds-bg-tint-orange: fade(@peach, 12%);
 		--cds-bg-tint-yellow: fade(@yellow, 8%);
@@ -440,7 +449,7 @@
 		   redeclares the stock scales on: (0,4,1) against (0,4,0). */
 		html.cds-root[data-mode="@{m}"],
 		html[data-mode="@{m}"] .cds-root:not([data-mode="@{o1}"]):not([data-mode="@{o2}"]) {
-			#lib.defaults();
+			color-scheme: @scheme;
 			scrollbar-color: @surface2 transparent;
 			#claude.scale(@dir);
 			#claude.tints(@dir);
@@ -557,7 +566,7 @@
 
 	/* Every token at once, for roots that need no finer split. */
 	.tokens(@dir) {
-		#lib.defaults();
+		color-scheme: @scheme;
 		#claude.scale(@dir);
 		#claude.tints(@dir);
 		#claude.roles();
@@ -610,7 +619,7 @@
 	.frame-square(@on) when (@on = 1) {
 		html.cds-root :is([role="toolbar"], [role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], .shadow-panel) {
 			&,
-			*:not([data-cds="Avatar"], [data-cds="Avatar"] *, [data-cds="Switch"] *, [data-cds="Spinner"], [type="radio"]) {
+			*:not([data-cds="Avatar"], [data-cds="Avatar"] *, .sb-dot, [data-cds="Switch"] *, [data-cds="Spinner"], [data-cds="Pulse"], [type="radio"]) {
 				&, &::before, &::after {
 					border-radius: 0 !important;
 				}
@@ -691,10 +700,10 @@
 	   status dots, radio buttons, the knob of a switch. LanguageTool draws
 	   its own widgets into the page; they are not Claude's. */
 	.square(@on) when (@on = 1) {
-		*:not([data-cds="Avatar"], [data-cds="Avatar"] *, [data-testid="user-menu-button"] b, .sb-dot, [data-cds="Switch"] *, [data-cds="Spinner"], [data-cds="Pulse"], [type="radio"], [class^="lt-"]),
-		*:not([data-cds="Avatar"], [data-cds="Switch"] *, [data-cds="Pulse"], [class^="lt-"])::before,
-		*:not([data-cds="Avatar"], [data-cds="Switch"] *, [data-cds="Pulse"], [class^="lt-"])::after {
-			border-radius: 0 !important;
+		*:not([data-cds="Avatar"], [data-cds="Avatar"] *, [data-testid="user-menu-button"] b, .sb-dot, [data-cds="Switch"] *, [data-cds="Spinner"], [data-cds="Pulse"], [type="radio"], [class^="lt-"]) {
+			&, &::before, &::after {
+				border-radius: 0 !important;
+			}
 		}
 	}
 
@@ -707,12 +716,13 @@
 	}
 
 	/* Frames and focus rings are box shadows too, so only the colors of the
-	   real shadows go, not the property. */
+	   real shadows go, not the property. A class that draws a ring and a
+	   shadow in one keeps both. */
 	.flat(@on) when (@on = 1) {
 		html .cds-root.cds-root, html.cds-root.cds-root {
 			#claude.no-shadows();
 		}
-		[class*="shadow-"]:not([class*="shadow-[inset_0_0_0_"], [class*="shadow-[0_0_0_"]) {
+		[class*="shadow-"]:not([class*="0_0_0_"], [class*="0px_0px_0px_"]) {
 			--tw-shadow-color: transparent !important;
 		}
 		[data-cds="ChatComposer"] [role="presentation"]:has([data-cds="ChatComposerEditor"]) {
@@ -732,7 +742,7 @@
 		#claude.colors();
 
 		html[data-theme="@{t}"] .cds-root:not([data-mode="@{other}"]) {
-			#lib.defaults();
+			color-scheme: @scheme;
 			scrollbar-color: @surface2 transparent;
 			#claude.scale(@dir);
 			#claude.tints(@dir);
@@ -749,30 +759,27 @@
 			--cds-clay-emphasized: @accent;
 			--cds-on-brand: @on-accent;
 		}
-		html[data-theme="@{t}"] ::selection {
-			background-color: @accent;
-			color: @on-accent;
-		}
+		#claude.parts(~'html[data-theme="@{t}"]');
 
 		/* App chrome. Claude declares these on [data-theme] (0,1,0);
 		   html[data-theme] is (0,1,1). */
 		html[data-theme="@{t}"] {
 			color-scheme: if(@flavor = latte, light, dark);
 			--om-bg-app: @base;
-			--om-bg-panel: mix(@surface0, @base, 37%);
-			--om-bg-surface: @surface0;
-			--om-bg-elevated: @surface0;
-			--om-bg-hover: fade(@text, 13%);
-			--om-bg-hover-opaque: color-mix(in srgb, @text 13%, var(--om-bg-surface));
-			--om-bg-active: mix(@surface0, @surface1, 50%);
-			--om-bg-selected: mix(@accent, @surface0, 20%);
+			--om-bg-panel: @mantle;
+			--om-bg-surface: @mantle;
+			--om-bg-elevated: @base;
+			--om-bg-hover: @surface0;
+			--om-bg-hover-opaque: @surface0;
+			--om-bg-active: @surface1;
+			--om-bg-selected: @surface1;
 			--om-bg-muted: mix(@surface0, @base, 50%);
 			--om-bg-stripe: fade(@text, 2%);
 			--om-bg-tint-design-system: mix(@red, @base, 15%);
 			--om-bg-tint-template: mix(@lavender, @base, 15%);
-			--om-bg-primary-tab-bar: @surface0;
-			--om-bg-secondary-tab-bar: fade(@mantle, 69%);
-			--om-bg-error-tint: fade(@red, 12%);
+			--om-bg-primary-tab-bar: @mantle;
+			--om-bg-secondary-tab-bar: @mantle;
+			--om-bg-error-tint: fade(@red, 15%);
 			--om-bg-intro-splash: @mantle;
 			--om-bg-thumb: @surface1;
 			--om-bg-scrim: fade(@crust, 60%);
@@ -780,16 +787,16 @@
 			--om-border-card: fade(@text, 14%);
 			--om-border-default: fade(@text, 12%);
 			--om-border-strong: fade(@text, 24%);
-			--om-border-focus: fade(@accent, 50%);
-			--om-border-modal: fade(@text, 12%);
+			--om-border-focus: @accent;
+			--om-border-modal: @accent;
 			--om-text-primary: @text;
 			--om-text-prose: @subtext1;
 			--om-text-secondary: @subtext0;
 			--om-text-tertiary: @overlay2;
-			--om-text-disabled: @overlay0;
+			--om-text-disabled: @disabled;
 			--om-text-design-system-badge: @maroon;
 			--om-text-inverse: @base;
-			--om-text-link: @blue;
+			--om-text-link: @accent;
 			--om-accent-primary: @accent;
 			--om-accent-primary-bg: fade(@accent, 16%);
 			--om-accent-primary-tint: fade(@accent, 6%);
@@ -801,7 +808,7 @@
 			--om-accent-success: @green;
 			--om-accent-success-active: @green-hover;
 			--om-accent-sage: @teal;
-			--om-accent-warning: @yellow;
+			--om-accent-warning: @peach;
 			--om-accent-error: @red;
 			--om-accent-error-hover: @red-hover;
 			--om-accent-error-active: @red-active;

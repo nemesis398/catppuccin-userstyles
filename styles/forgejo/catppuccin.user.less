@@ -70,6 +70,21 @@
 	.toastify {
 		border: 1px solid var(--ctp-accent);
 	}
+	/* Forgejo fills a toast with the color of its level, inline. */
+	.toastify {
+		background: var(--ctp-base) !important;
+		color: var(--ctp-text);
+		&[style*="--color-orange"] {
+			border-color: var(--ctp-peach);
+		}
+		&[style*="--color-red"] {
+			border-color: var(--ctp-red);
+		}
+	}
+	/* Buttons rest on the color that rows take under the pointer. */
+	.ui.button {
+		--color-hover: var(--ctp-surface1);
+	}
 	.tippy-box[data-theme="tooltip"] {
 		border: 1px solid var(--ctp-surface0);
 	}
@@ -193,10 +208,10 @@
 	   radio buttons and the knob of a switch.
 	   :not(#ctp) outranks the corners Forgejo sets with !important. */
 	.square(@on) when (@on = 1) {
-		*:not(#ctp, .avatar, .avatar *, [type="radio"], .ui.radio *, .ui.toggle *, .dot, [class*="indicator"]),
-		*:not(#ctp, .avatar, .ui.radio *, .ui.toggle *)::before,
-		*:not(#ctp, .avatar, .ui.radio *, .ui.toggle *)::after {
-			border-radius: 0 !important;
+		*:not(#ctp, .avatar, .avatar *, [type="radio"], .ui.radio *, .ui.toggle *, .dot, [class*="indicator"]) {
+			&, &::before, &::after {
+				border-radius: 0 !important;
+			}
 		}
 	}
 

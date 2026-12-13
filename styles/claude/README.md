@@ -21,6 +21,7 @@ Two settings, both off by default.
 
 - The canvas and the toolbars around an artifact have the colors, the artifact itself keeps its own. With **Square corners** on, shapes drawn on the canvas stay as they are.
 - That part was fitted to one design canvas. Other kinds of artifacts, such as documents, use the same tokens but were not looked at.
+- Claude Design (claude.ai/design) was brought in line with the guide without a look at the live page. Claude announced that it closes on 2026-12-14.
 - The pixel mascot on the start page of Claude Code keeps its orange and gray.
 - Claude changes its design tokens often. The style was last fitted to build `2b4f74e89f` (2026-12); a newer build can leave parts in Claude's own colors until the style catches up.
 - The code highlighter's colors are matched literally. A color Claude adds later shows as plain text until it is mapped.
