@@ -2,7 +2,7 @@
 @name LanguageTool Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/languagetool
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/languagetool
-@version 2026.10.29
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/languagetool/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for languagetool.org. Follows LanguageTool's own appearance setting.
@@ -13,6 +13,8 @@
 @var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
 @var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -126,11 +128,20 @@
 	#common() {
 		#lib.palette();
 		#lib.css-variables();
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
+		@on-accent: if(@flavor = latte, @base, @crust);
+		/* Words and fills in Latte's light hues are mixed toward text. */
+		@warn: if(@flavor = latte, mix(@text, @peach, 45%), @peach);
 		color-scheme: if(@flavor = latte, light, dark);
 		--ctp-accent: @accent;
 		--ctp-accent-hover: if(@flavor = latte, darken(@accent, 8%), lighten(@accent, 8%));
-		--ctp-on-accent: if(@flavor = latte, @base, @crust);
-		--ctp-selection: fade(@accent, 30%);
+		--ctp-on-accent: @on-accent;
+		--ctp-warn: @warn;
+		--ctp-placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		--ctp-accent-filter: @accent-filter;
 
 		--color-white: @base;
@@ -195,7 +206,72 @@
 		 same rules serve both modes. */
 
 	::selection {
-		background-color: var(--ctp-selection);
+		background-color: var(--ctp-accent);
+		color: var(--ctp-on-accent);
+	}
+
+	/* The website's own blue (#239aff) and its green and orange buttons are
+	   the brand color; they become the accent. Buttons carry on-accent text,
+	   links and labels the accent as text. */
+	.btn--prominent-blue,
+	.btn--prominent,
+	.btn--prominent-blue--highlight,
+	.new-highlight,
+	.welcome-editor__footer__button--example,
+	.header--nav-open .btn--prominent-white,
+	.header--sticky .btn--prominent-white,
+	.header--white .btn--prominent-white {
+		background-color: var(--ctp-accent) !important;
+		background-image: none !important;
+		color: var(--ctp-on-accent) !important;
+	}
+	.btn--prominent-blue i,
+	.btn--prominent i {
+		color: var(--ctp-on-accent) !important;
+	}
+	.nav__item--login,
+	.nav__item--register,
+	.nav--white .nav__item--prominent,
+	.nav__dropdown__top__read-more,
+	.nav__dropdown__user .nav__item__link,
+	.addon-list__item__download,
+	.welcome-editor__footer__button--paste,
+	.welcome-editor__footer__button--word,
+	.tab.tab--selected,
+	.headline--2 strong,
+	.btn--prominent-blue--outline,
+	.link--primary {
+		color: var(--ctp-accent) !important;
+	}
+	.nav__dropdown__top__read-more--premium {
+		color: var(--ctp-accent) !important;
+	}
+	.tab.tab--selected {
+		box-shadow: inset 0 -2px 0 0 var(--ctp-accent);
+	}
+	.btn--prominent-blue--outline {
+		box-shadow: inset 0 0 0 2px var(--ctp-accent);
+	}
+
+	/* The start editor draws its frames in a literal light gray. */
+	.welcome-editor__inner,
+	.welcome-editor__header,
+	.welcome-editor__footer__button--paste,
+	.welcome-editor__footer__button--word {
+		border-color: var(--ctp-surface0) !important;
+	}
+
+	/* Fields are mantle with a surface2 frame, the accent on focus. */
+	input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]),
+	textarea {
+		background-color: var(--ctp-mantle);
+		border-color: var(--ctp-surface2);
+		&:focus {
+			border-color: var(--ctp-accent);
+		}
+		&::placeholder {
+			color: var(--ctp-placeholder);
+		}
 	}
 
 	/* Primary buttons and the suggested fix in an error card (LanguageTool blue) */
@@ -275,11 +351,13 @@
 		color: var(--ctp-red) !important;
 	}
 
-	/* Tooltips. LanguageTool draws them as inverted, text-colored boxes. */
+	/* Tooltips. LanguageTool draws them as inverted, text-colored boxes; here
+	   they are mantle with a quiet frame. */
 	.clickable-icon__tooltip,
 	.icon__info {
-		background-color: var(--ctp-crust) !important;
+		background-color: var(--ctp-mantle) !important;
 		color: var(--ctp-text) !important;
+		box-shadow: 0 0 0 1px var(--ctp-surface0);
 	}
 	.icon__info__shortcut {
 		background-color: var(--ctp-surface0) !important;
@@ -288,13 +366,45 @@
 
 	/* Native selects (gray border) */
 	select {
-		background-color: var(--ctp-surface0) !important;
-		border-color: var(--ctp-surface1) !important;
+		background-color: var(--ctp-mantle) !important;
+		border-color: var(--ctp-surface2) !important;
 		color: var(--ctp-text) !important;
 	}
 
 	/* New-issue highlight badge */
 	.new-highlight {
 		border-color: var(--ctp-base) !important;
+	}
+
+	#lt.square(@squareCorners);
+	#lt.flat(@flat);
+}
+
+#lt {
+	/* Round stays what says something by being round: the toggle switch, the
+	   avatar and the notification dot. :not(#ctp) outranks !important. */
+	.square(@on) when (@on = 1) {
+		*:not(#ctp, .switch, .switch *, .nav__user__image, [class*="avatar"], [class*="avatar"] *, [class*="notification"]) {
+			&, &::before, &::after {
+				border-radius: 0 !important;
+			}
+		}
+	}
+
+	/* Most shadows come from --lt-shadow-*, which dark mode already uses as
+	   1 px frames; here they are frames in both modes. The rest are listed. */
+	.flat(@on) when (@on = 1) {
+		:root, [data-force-appearance][data-force-appearance] {
+			--lt-shadow-default: 0 0 0 1px var(--ctp-surface0) !important;
+			--lt-shadow-active: 0 0 0 1px var(--ctp-surface1) !important;
+			--lt-shadow-modal: 0 0 0 1px var(--ctp-accent) !important;
+		}
+		.btn--prominent, .btn--ios-appstore, .btn--mac-appstore, .btn--mac-desktop, .btn--windows-appstore, .flash--overlay, .left-right-section video, .paraphrasing-tool__content-footer-wrapper, .paraphrasing-tool__paste, .welcome-editor__footer__button--paste, .welcome-editor__footer__button--word {
+			box-shadow: none !important;
+		}
+		*, *::before, *::after {
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
 	}
 }
