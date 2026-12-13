@@ -17,7 +17,7 @@ The colors follow the [color guide](../../docs/colors.md): the page is `base`, b
 - UniFi fills a selected row with a tint of its blue. Here it is `surface1`, like in every other style.
 - The selected tab of a segmented control has blue words in UniFi. Here its words are `text`, and a 2 px line in the accent marks it.
 - Tooltips and toasts are inverted in UniFi's light theme. Here they are not.
-- UniFi's newer parts use one gray for empty bars and for some toolbars, so those toolbars are `surface0` instead of `mantle`.
+- The bar of symbols on the left is the outer navigation, so it is `crust`. The menu of the settings beside it and the panel that a row opens are `mantle`.
 - The colors of the AirView channel map, the numbered palettes for charts, and the swatches stay tints of the palette color.
 
 ## Square corners and Flat
@@ -30,13 +30,15 @@ The colors follow the [color guide](../../docs/colors.md): the page is `base`, b
 
 UniFi draws most of its colors from design tokens, and the style sets every token again, once for UniFi's light theme and once for its dark theme. A token or rule whose role is known (page, card, menu, field, row, button, words) takes the color the guide gives that role. What is left, mostly charts and numbered palettes, is mapped by its distance from the theme's background: grays onto the ladder from base to text, hues onto tints between the background, the palette color and the text.
 
-The rest comes from UniFi's CSS modules and its CSS-in-JS, which write colors as literals. Those rules were collected from the running application in both themes and are repeated with the same selectors and the same specificity, so they win by coming later. It was generated from UniFi OS 5.1.42 with Network 10.6.109. The CSS-in-JS class names (`css-network-…`, `unifi-portal-…`) are hashes of their styles, so a component whose styles change in an update falls back to UniFi's own colors until the style is regenerated.
+The rest comes from UniFi's CSS modules and its CSS-in-JS, which write colors as literals. Those rules were collected from the running application in both themes and are repeated with the same selectors and the same specificity, so they win by coming later. It was generated from UniFi OS 5.1.42 with Network 10.6.109. The CSS-in-JS class names (`css-network-…`, `unifi-portal-…`) are hashes of their styles, so a component whose styles change in an update falls back to UniFi's own colors until the style is regenerated. For the large surfaces of Network 11.1, a block at the end of the style goes by the names of the parts instead, which outlast an update.
 
 The style is large, about 900 KB, because it carries one rule for each of those components.
 
 ## Known gaps
 
-- The charts on the dashboard and in the side panels are drawn on a canvas and keep UniFi's colors.
+- The charts on the dashboard and in the side panels and the timeline of the topology and the ports keep UniFi's colors, and so do the bars for traffic and retries. A canvas or the page's own inline colors draw them.
+- The style was generated before Network 11.1. Small parts that are new in it can still be gray or blue.
+- The rings around the pictures of access points keep UniFi's blue.
 - User avatars keep their colors.
 - The picture of the servers on the login page is an image and keeps UniFi's colors.
 - A dialog that warns or deletes has the accent frame, because its markup does not say how serious it is.
@@ -51,5 +53,6 @@ The style is large, about 900 KB, because it carries one rule for each of those 
 |---|---|---|---|
 | 2026-10-29 | 5.1.42 / 10.6.109 | dashboard, topology, devices with a device panel (overview, statistics, settings and a dropdown), clients, ports, AirView, insights, system log, integrations, alarm manager, admins, settings (overview, WiFi, networks, high availability, system, control plane, identity) | No color outside the active flavor's palette on any visible element apart from the gaps above and the accent tints the style mixes itself, and no enabled text below 3:1 contrast apart from the Latte bars. Mocha, Frappé and Macchiato with the Dark theme, Latte with the Light theme. |
 | 2026-12-13 | login page only | login page in Latte, in Mocha (dark theme set by hand) and in Latte with the Yellow accent and both switches on; a test page with the class names of buttons, badges, menus, dialogs, toasts, tooltips, fields, rows and tabs in both themes | Every surface on the palette, the main button (enabled by hand) readable in Mauve and Yellow, nothing round left on the login page. A second test page, in Mocha and Latte with both switches off and on, with the class names of hovered, active and selected table rows, the menu in a toast, popovers, side panel footers, drawers, date ranges and tabs: every part of a row has the color of the row, and drawers keep their frame with Flat. The pages behind the login were not looked at after the colors changed, they only compile. |
+| 2026-12-13 (signed in) | 6.0.24 / 11.1.61 | dashboard, topology, devices and clients with their panels, ports, AirView, insights, system log, alarm manager, admins, settings (overview, system) | In Mocha with Square corners: the surfaces, the selected row, the panels, menus and buttons have the colors of the guide after the fixes of this day, apart from the gaps above. Latte was not seen on these pages. |
 
 No screenshots, because the server it was checked on shows private devices and clients.
