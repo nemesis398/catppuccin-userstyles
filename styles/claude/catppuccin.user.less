@@ -51,8 +51,10 @@
  * An artifact opened on its own (claude.ai/artifact/...) is a small page
  * without any of those marks: html carries data-frame-uuid, and data-mode
  * only at times. Its bar has a few variables of its own (--bg, --fg) and
- * nested .cds-root elements for buttons and menus. The artifact and its
- * toolbar sit in a frame from claudeusercontent.com, which is not styled.
+ * nested .cds-root elements for buttons and menus. The canvas and the
+ * toolbars sit in a frame from claudeusercontent.com whose html is a
+ * .cds-root, usually without data-mode. The artifact's own pages are further
+ * frames without that class, and no rule here reaches them.
  *
  * Which flavor shows follows Claude's appearance setting (Settings >
  * Appearance): Dark uses your Dark Flavor, Light your Light Flavor, and
@@ -87,6 +89,25 @@
 	}
 	#claude.square(@squareCorners);
 	#claude.flat(@flat);
+}
+
+/* The frame around an artifact, see .frame(). Artifacts themselves come from
+   this domain too, so every rule here starts at html.cds-root. */
+@-moz-document domain("claudeusercontent.com") {
+	@media screen and (prefers-color-scheme: dark) {
+		#claude.frame(~':not([data-mode])'; @darkFlavor; dark);
+		#claude.frame(~'[data-mode="system"]'; @darkFlavor; dark);
+	}
+	@media screen and (prefers-color-scheme: light) {
+		#claude.frame(~':not([data-mode])'; @lightFlavor; light);
+		#claude.frame(~'[data-mode="system"]'; @lightFlavor; light);
+	}
+	@media screen {
+		#claude.frame(~'[data-mode="dark"]'; @darkFlavor; dark);
+		#claude.frame(~'[data-mode="light"]'; @lightFlavor; light);
+	}
+	#claude.frame-square(@squareCorners);
+	#claude.frame-flat(@flat);
 }
 
 /* The mixins live in a namespace outside @-moz-document. Mixins return
@@ -536,20 +557,90 @@
 			background-color: @mantle;
 		}
 		@{root} .cds-root.cds-root.cds-root {
-			#lib.defaults();
-			#claude.scale(@dir);
-			#claude.tints(@dir);
-			#claude.roles();
-			#claude.fizzy();
-			--cds-clay: @accent;
-			--cds-clay-emphasized: @accent;
-			--cds-on-brand: @on-accent;
+			#claude.tokens(@dir);
 		}
 		@{root} ::selection {
 			background-color: @accent;
 			color: @on-accent;
 		}
 		#claude.parts(@root);
+	}
+
+	/* Every token at once, for roots that need no finer split. */
+	.tokens(@dir) {
+		#lib.defaults();
+		#claude.scale(@dir);
+		#claude.tints(@dir);
+		#claude.roles();
+		#claude.fizzy();
+		--cds-clay: @accent;
+		--cds-clay-emphasized: @accent;
+		--cds-on-brand: @on-accent;
+	}
+
+	/* The canvas and toolbars around an artifact. @mode is the condition on
+	   html. Claude's own rules go up to (0,5,0) here, these start at (0,5,1).
+	   The named colors of the canvas (--t-oat, --t-sky and so on) are what
+	   people draw with, so they stay. */
+	.frame(@mode; @flavor; @dir) {
+		#claude.colors();
+		@root: ~'html.cds-root.cds-root.cds-root.cds-root@{mode}';
+
+		@{root},
+		@{root} .cds-root.cds-root {
+			#claude.tokens(@dir);
+			--om-bg-canvas: @base;
+			--t-bg-warm: @base;
+			--t-strip: @mantle;
+			--cds-bg-accent: fade(@accent, 12%);
+			--cds-bg-accent-muted: fade(@accent, 10%);
+			--cds-bg-accent-layer: fade(@accent, 6%);
+			--cds-border-accent: fade(@accent, 22%);
+			--cds-bg-editor-selection: fade(@accent, 50%);
+			--mc-picked-words: fade(@accent, 50%);
+			--table-control-picked: fade(@accent, 16%);
+			--table-control-surface: mix(@accent, @base, 16%);
+			--table-control-over: mix(@accent, @base, 34%);
+			--table-control-ink: @accent;
+			--table-control-ink-over: @accent-hover;
+		}
+		@{root},
+		@{root} body,
+		@{root} .bg-page {
+			background-color: @base;
+		}
+		@{root} .tb-root,
+		@{root} [data-cds="Surface"][role="toolbar"] {
+			background-color: @mantle;
+		}
+		@{root} ::selection {
+			background-color: @accent;
+			color: @on-accent;
+		}
+		#claude.parts(@root);
+	}
+
+	/* The two switches inside that frame. Shapes on the canvas are content,
+	   so only toolbars, menus and dialogs lose their rounding. */
+	.frame-square(@on) when (@on = 1) {
+		html.cds-root :is([role="toolbar"], [role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], .shadow-panel) {
+			&,
+			*:not([data-cds="Avatar"], [data-cds="Avatar"] *, [data-cds="Switch"] *, [data-cds="Spinner"], [type="radio"]) {
+				&, &::before, &::after {
+					border-radius: 0 !important;
+				}
+			}
+		}
+	}
+	.frame-flat(@on) when (@on = 1) {
+		html.cds-root.cds-root,
+		html.cds-root .cds-root.cds-root {
+			#claude.no-shadows();
+		}
+		html.cds-root :is([role="toolbar"], [role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], .shadow-panel) {
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
 	}
 
 	/* Parts that need more than a token. @root carries the mode. */
@@ -617,15 +708,19 @@
 		}
 	}
 
+	.no-shadows() {
+		--cds-shadow-color: transparent !important;
+		--cds-shadow-sm: 0 0 transparent !important;
+		--cds-shadow-md: 0 0 transparent !important;
+		--cds-shadow-lg: 0 0 transparent !important;
+		--cds-shadow-popover: 0 0 transparent !important;
+	}
+
 	/* Frames and focus rings are box shadows too, so only the colors of the
 	   real shadows go, not the property. */
 	.flat(@on) when (@on = 1) {
 		html .cds-root.cds-root, html.cds-root.cds-root {
-			--cds-shadow-color: transparent !important;
-			--cds-shadow-sm: 0 0 transparent !important;
-			--cds-shadow-md: 0 0 transparent !important;
-			--cds-shadow-lg: 0 0 transparent !important;
-			--cds-shadow-popover: 0 0 transparent !important;
+			#claude.no-shadows();
 		}
 		[class*="shadow-"]:not([class*="shadow-[inset_0_0_0_"], [class*="shadow-[0_0_0_"]) {
 			--tw-shadow-color: transparent !important;
