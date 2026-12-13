@@ -2,7 +2,7 @@
 @name Hostinger Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/hostinger
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/hostinger
-@version 2026.11.13
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/hostinger/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for Hostinger's hPanel
@@ -13,6 +13,8 @@
 @var select lightFlavor "Light Flavor" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
 @var select darkFlavor "Dark Flavor" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -33,10 +35,10 @@
 	html.mode-light:not(#ctp),
 	.mode-light :is(.theme-base, .theme-hWebsites, .theme-hBuilder, .theme-hHorizons):not(#ctp) {
 		#hp.vars(@lightFlavor);
-		--h-color-neutral-0: var(--ctp-base);
-		--h-color-neutral-50: var(--ctp-mantle);
-		--h-color-neutral-100: var(--ctp-mantle);
-		--h-color-neutral-150: var(--ctp-crust);
+		--h-color-neutral-0: var(--ctp-mantle);
+		--h-color-neutral-50: var(--ctp-base);
+		--h-color-neutral-100: var(--ctp-surface0);
+		--h-color-neutral-150: var(--ctp-surface1);
 		--h-color-neutral-200: var(--ctp-surface0);
 		--h-color-neutral-300: var(--ctp-overlay1);
 		--h-color-neutral-400: var(--ctp-overlay2);
@@ -80,8 +82,8 @@
 		--h-color-warning-300: var(--ctp-peach);
 		--h-color-warning-400: var(--ctp-peach);
 		--h-color-warning-500: var(--ctp-peach);
-		--h-color-warning-600: var(--ctp-peach);
-		--h-color-warning-700: var(--ctp-peach);
+		--h-color-warning-600: var(--ctp-ink-peach);
+		--h-color-warning-700: var(--ctp-ink-peach);
 		--h-color-warning-800: color-mix(in srgb, var(--ctp-peach) 75%, var(--ctp-text));
 		--h-color-warning-900: color-mix(in srgb, var(--ctp-peach) 52%, var(--ctp-text));
 		--h-color-warning-950: color-mix(in srgb, var(--ctp-peach) 25%, var(--ctp-text));
@@ -202,9 +204,9 @@
 		--h-color-blue-a75: color-mix(in srgb, var(--ctp-accent) 75%, transparent);
 		--h-color-blue-a80: color-mix(in srgb, var(--ctp-accent) 80%, transparent);
 		--h-color-blue-a90: color-mix(in srgb, var(--ctp-accent) 90%, transparent);
-		--neutral--0: var(--ctp-base);
-		--neutral--50: var(--ctp-mantle);
-		--neutral--100: var(--ctp-mantle);
+		--neutral--0: var(--ctp-mantle);
+		--neutral--50: var(--ctp-base);
+		--neutral--100: var(--ctp-surface0);
 		--neutral--200: var(--ctp-surface0);
 		--neutral--300: var(--ctp-overlay2);
 		--neutral--400: var(--ctp-text);
@@ -237,20 +239,20 @@
 		--light-blue--500: var(--ctp-accent);
 		--danger--50: var(--ctp-mantle);
 		--danger--100: var(--ctp-crust);
-		--danger--200: color-mix(in srgb, var(--ctp-pink) 35%, var(--ctp-base));
-		--danger--300: color-mix(in srgb, var(--ctp-pink) 46%, var(--ctp-base));
-		--danger--400: color-mix(in srgb, var(--ctp-pink) 58%, var(--ctp-base));
-		--danger--500: var(--ctp-pink);
-		--danger--600: var(--ctp-pink);
-		--danger--700: var(--ctp-pink);
-		--warning--100: color-mix(in srgb, var(--ctp-yellow) 11%, var(--ctp-base));
+		--danger--200: color-mix(in srgb, var(--ctp-red) 35%, var(--ctp-base));
+		--danger--300: color-mix(in srgb, var(--ctp-red) 46%, var(--ctp-base));
+		--danger--400: color-mix(in srgb, var(--ctp-red) 58%, var(--ctp-base));
+		--danger--500: var(--ctp-red);
+		--danger--600: var(--ctp-red);
+		--danger--700: var(--ctp-red);
+		--warning--100: color-mix(in srgb, var(--ctp-peach) 11%, var(--ctp-base));
 		--warning--200: color-mix(in srgb, var(--ctp-peach) 45%, var(--ctp-base));
-		--warning--500: var(--ctp-yellow);
+		--warning--500: var(--ctp-peach);
 		--warning--600: var(--ctp-peach);
 		--warning--700: var(--ctp-peach);
 		--success--100: var(--ctp-surface0);
-		--success--200: var(--ctp-teal);
-		--success--500: var(--ctp-teal);
+		--success--200: var(--ctp-green);
+		--success--500: var(--ctp-green);
 		--success--600: color-mix(in srgb, var(--ctp-green) 92%, var(--ctp-text));
 		--neon--500: var(--ctp-green);
 		--neon--600: var(--ctp-green);
@@ -315,20 +317,20 @@
 		--primary-lightest: color-mix(in srgb, var(--ctp-accent) 8%, transparent);
 		--primary-dark: var(--ctp-accent);
 		--primary-charts: color-mix(in srgb, var(--ctp-accent) 43%, var(--ctp-base));
-		--white: var(--ctp-base);
+		--white: var(--ctp-mantle);
 		--gray: var(--ctp-overlay2);
 		--gray-light: var(--ctp-mantle);
 		--gray-dark: var(--ctp-text);
 		--gray-border: var(--ctp-surface0);
-		--success: var(--ctp-teal);
+		--success: var(--ctp-green);
 		--success-light: var(--ctp-surface0);
 		--success-dark: color-mix(in srgb, var(--ctp-green) 92%, var(--ctp-text));
 		--info-light: color-mix(in srgb, var(--ctp-teal) 12%, var(--ctp-base));
-		--danger: var(--ctp-pink);
+		--danger: var(--ctp-red);
 		--danger-light: var(--ctp-crust);
-		--danger-dark: var(--ctp-pink);
-		--warning: var(--ctp-yellow);
-		--warning-light: color-mix(in srgb, var(--ctp-yellow) 11%, var(--ctp-base));
+		--danger-dark: var(--ctp-red);
+		--warning: var(--ctp-peach);
+		--warning-light: color-mix(in srgb, var(--ctp-peach) 11%, var(--ctp-base));
 		--warning-dark: var(--ctp-peach);
 		--meteorite: color-mix(in srgb, var(--ctp-accent) 48%, var(--ctp-base));
 		--meteorite-light: color-mix(in srgb, var(--ctp-accent) 16%, var(--ctp-base));
@@ -440,7 +442,7 @@
 		--h-color-warning-300: var(--ctp-peach);
 		--h-color-warning-400: var(--ctp-peach);
 		--h-color-warning-500: var(--ctp-peach);
-		--h-color-warning-600: var(--ctp-peach);
+		--h-color-warning-600: var(--ctp-ink-peach);
 		--h-color-warning-700: color-mix(in srgb, var(--ctp-peach) 46%, var(--ctp-base));
 		--h-color-warning-800: color-mix(in srgb, var(--ctp-peach) 25%, var(--ctp-base));
 		--h-color-warning-900: color-mix(in srgb, var(--ctp-peach) 10%, var(--ctp-base));
@@ -597,20 +599,20 @@
 		--light-blue--500: var(--ctp-accent);
 		--danger--50: var(--ctp-text);
 		--danger--100: var(--ctp-text);
-		--danger--200: color-mix(in srgb, var(--ctp-pink) 68%, var(--ctp-text));
-		--danger--300: color-mix(in srgb, var(--ctp-pink) 92%, var(--ctp-text));
-		--danger--400: var(--ctp-pink);
-		--danger--500: var(--ctp-pink);
-		--danger--600: var(--ctp-pink);
-		--danger--700: var(--ctp-pink);
-		--warning--100: color-mix(in srgb, var(--ctp-yellow) 23%, var(--ctp-text));
+		--danger--200: color-mix(in srgb, var(--ctp-red) 68%, var(--ctp-text));
+		--danger--300: color-mix(in srgb, var(--ctp-red) 92%, var(--ctp-text));
+		--danger--400: var(--ctp-red);
+		--danger--500: var(--ctp-red);
+		--danger--600: var(--ctp-red);
+		--danger--700: var(--ctp-red);
+		--warning--100: color-mix(in srgb, var(--ctp-peach) 23%, var(--ctp-text));
 		--warning--200: color-mix(in srgb, var(--ctp-peach) 89%, var(--ctp-text));
-		--warning--500: var(--ctp-yellow);
+		--warning--500: var(--ctp-peach);
 		--warning--600: var(--ctp-peach);
 		--warning--700: color-mix(in srgb, var(--ctp-peach) 47%, var(--ctp-base));
 		--success--100: var(--ctp-text);
-		--success--200: var(--ctp-teal);
-		--success--500: color-mix(in srgb, var(--ctp-teal) 55%, var(--ctp-base));
+		--success--200: var(--ctp-green);
+		--success--500: color-mix(in srgb, var(--ctp-green) 55%, var(--ctp-base));
 		--success--600: color-mix(in srgb, var(--ctp-green) 35%, var(--ctp-base));
 		--neon--500: var(--ctp-green);
 		--neon--600: var(--ctp-green);
@@ -680,15 +682,15 @@
 		--gray-light: var(--ctp-surface0);
 		--gray-dark: var(--ctp-surface1);
 		--gray-border: var(--ctp-text);
-		--success: color-mix(in srgb, var(--ctp-teal) 55%, var(--ctp-base));
+		--success: color-mix(in srgb, var(--ctp-green) 55%, var(--ctp-base));
 		--success-light: color-mix(in srgb, var(--ctp-green) 20%, var(--ctp-base));
 		--success-dark: color-mix(in srgb, var(--ctp-green) 35%, var(--ctp-base));
 		--info-light: color-mix(in srgb, var(--ctp-teal) 20%, var(--ctp-base));
-		--danger: var(--ctp-pink);
+		--danger: var(--ctp-red);
 		--danger-light: color-mix(in srgb, var(--ctp-red) 20%, var(--ctp-base));
-		--danger-dark: var(--ctp-pink);
-		--warning: var(--ctp-yellow);
-		--warning-light: color-mix(in srgb, var(--ctp-yellow) 20%, var(--ctp-base));
+		--danger-dark: var(--ctp-red);
+		--warning: var(--ctp-peach);
+		--warning-light: color-mix(in srgb, var(--ctp-peach) 20%, var(--ctp-base));
 		--warning-dark: var(--ctp-peach);
 		--meteorite: color-mix(in srgb, var(--ctp-accent) 92%, var(--ctp-text));
 		--meteorite-light: color-mix(in srgb, var(--ctp-accent) 20%, var(--ctp-base));
@@ -752,7 +754,8 @@
 	}
 
 	::selection {
-		background-color: color-mix(in srgb, var(--ctp-accent) 30%, transparent);
+		background-color: var(--ctp-accent);
+		color: var(--ctp-on-accent);
 	}
 
 	/* The referral pill with a multiplier ("2×") draws a white circle with
@@ -2216,6 +2219,30 @@
 	.mode-dark .list-loader {
 		filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ctp-crust) 40%, transparent));
 	}
+
+	/* What floats gets an accent frame: the popover and the toast. It is an
+	   outline, so that nothing moves. The tooltip is mantle with a faint one. */
+	:is(.h-popover, .sales-toast--neutral):not(#ctp) {
+		background-color: var(--ctp-base);
+		outline: 1px solid var(--ctp-accent);
+		outline-offset: -1px;
+	}
+	.h-guidance-tooltip--floating:not(#ctp) {
+		background-color: var(--ctp-mantle);
+		outline: 1px solid var(--ctp-surface0);
+		outline-offset: -1px;
+	}
+	/* Fields are mantle with a surface2 frame. */
+	.h-input-border:not(#ctp, .h-input-border--ai) {
+		border-color: var(--ctp-surface2);
+	}
+	input::placeholder,
+	textarea::placeholder {
+		color: var(--ctp-placeholder);
+	}
+
+	#hp.square(@squareCorners);
+	#hp.flat(@flat);
 }
 
 /* Mixins live outside @-moz-document and are called by their full path, so
@@ -2225,7 +2252,39 @@
 		#lib.palette();
 		#lib.css-variables();
 		color-scheme: if(@flavor = latte, light, dark);
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
+		@on-accent: if(@flavor = latte, @base, @crust);
 		--ctp-accent: @accent;
-		--ctp-on-accent: if(@flavor = latte, @base, @crust);
+		--ctp-on-accent: @on-accent;
+		--ctp-placeholder: if(@flavor = latte, @overlay2, @overlay1);
+		--ctp-disabled: if(@flavor = latte, @overlay2, @overlay0);
+		/* A warning, which is peach, carries words in Latte: mixed 45% toward the text. */
+		--ctp-ink-peach: if(@flavor = latte, mix(@text, @peach, 45%), @peach);
+	}
+
+	/* Round stays what says something by being round: avatars, radio buttons,
+	   the knob of a switch, status dots and spinners. :not(#ctp) outranks
+	   corners that hPanel sets with !important. */
+	.square(@on) when (@on = 1) {
+		*:not(#ctp, [class*="avatar"], [class*="avatar"] *, [type="radio"], [class*="radio"] *, [class*="toggle"] *, [class*="switch"] *, [class*="dot"], [class*="loader"], [class*="loader"] *, [class*="spinner"], [class*="spinner"] *) {
+			&, &::before, &::after {
+				border-radius: 0 !important;
+			}
+		}
+	}
+
+	/* Shadows named by class, so that rings drawn as a box shadow stay. */
+	.flat(@on) when (@on = 1) {
+		*, *::before, *::after {
+			-webkit-backdrop-filter: none !important;
+			backdrop-filter: none !important;
+		}
+		:is(.h-popover, .form-card, .h-action-menu__list, .h-guidance-tooltip--floating, .sales-toast--neutral, [class*="modal"], [class*="dropdown"], [class*="toast"], [class*="shadow"]):not(#ctp) {
+			box-shadow: none !important;
+		}
 	}
 }
