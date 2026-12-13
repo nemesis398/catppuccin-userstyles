@@ -10,7 +10,7 @@
 | [Ansible Docs](styles/ansible-docs) | docs.ansible.com | [Install](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/ansible-docs/catppuccin.user.less) |
 | [Apple Music](styles/apple-music) | music.apple.com, beta.music.apple.com | [Install](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/apple-music/catppuccin.user.less) |
 | [Authelia](styles/authelia) | your portals (URLs setting) | [Install](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/authelia/catppuccin.user.less) |
-| [Claude](styles/claude) | claude.ai, including Claude Design | [Install](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/claude/catppuccin.user.less) |
+| [Claude](styles/claude) | claude.ai, including the canvas around an artifact | [Install](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/claude/catppuccin.user.less) |
 | [Element](styles/element) | app.element.io and your own instances (URLs setting) | [Install](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/element/catppuccin.user.less) |
 | [Forgejo](styles/forgejo) | your instances (URLs setting), not codeberg.org | [Install](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/forgejo/catppuccin.user.less) |
 | [Hostinger](styles/hostinger) | hpanel.hostinger.com | [Install](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/hostinger/catppuccin.user.less) |

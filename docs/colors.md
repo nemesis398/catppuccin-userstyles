@@ -62,7 +62,8 @@ Latte's hues are darker than its page, but not always dark enough to read. As te
 
 - Mix a light hue 45% toward `text` when it colors words. Keep it pure for icons and fills.
 - Placeholders and disabled text take `overlay2` (3.5:1) instead of `overlay1` and `overlay0`.
-- Mauve, red and blue carry the `base` text of a main button well. The pale accents do not: yellow reaches 2.3:1, pink 2.3:1 and green 3.0:1. No color of Latte reads well on them, so pick a darker accent for Latte.
+- The same goes for the accent. Mauve, red, blue and gray stay pure. Every other accent is mixed 45% toward `text`, wherever it appears, so that `base` text on a button reaches at least 3.7:1 and not 2.3:1.
+- A warning or success color that is filled and carries words is mixed the same way.
 
 ## The two switches
 

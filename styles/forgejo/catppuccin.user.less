@@ -2,7 +2,7 @@
 @name Forgejo Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/forgejo
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/forgejo
-@version 2026.12.13
+@version 2026.12.13.1
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/forgejo/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for self-hosted Forgejo instances. Set your instance's address under URLs.
@@ -55,9 +55,10 @@
 		}
 	}
 
+	/* The theme brings a pale one, with !important. */
 	::selection {
-		background-color: var(--ctp-accent);
-		color: var(--ctp-on-accent);
+		background: var(--ctp-accent) !important;
+		color: var(--ctp-on-accent) !important;
 	}
 
 	/* What floats gets an accent frame. */
@@ -104,6 +105,12 @@
 	.fixes(@flavor) {
 		#lib.palette();
 		#lib.css-variables();
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
+		#forgejo.primary(@flavor; luma(@hue));
 		@on-accent: if(@flavor = latte, @base, @crust);
 		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		--ctp-accent: @accent;
@@ -196,6 +203,21 @@
 		--color-ansi-bright-magenta: @pink;
 		--color-ansi-bright-cyan: @teal;
 		--color-ansi-bright-white: if(@flavor = latte, @surface1, @text);
+	}
+
+	/* The theme's shades of the accent, again from the darkened one. "Dark"
+	   means toward the page here, as in the theme. */
+	.primary(@flavor; @luma) when (@flavor = latte) and (@luma > 18%) {
+		accent-color: @accent;
+		--color-primary: @accent;
+		--color-primary-hover: darken(@accent, 8%);
+		each(range(7), {
+			--color-primary-dark-@{value}: mix(@base, @accent, @value * 6.5%);
+			--color-primary-light-@{value}: mix(@text, @accent, @value * 6.5%);
+		});
+		each(range(9), {
+			--color-primary-alpha-@{value}0: fade(@accent, @value * 10%);
+		});
 	}
 
 	.state(@name; @c) {

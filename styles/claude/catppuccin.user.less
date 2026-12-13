@@ -2,10 +2,10 @@
 @name Claude Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/claude
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/claude
-@version 2026.12.13
+@version 2026.12.13.1
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/claude/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
-@description Soothing pastel theme for Claude and Claude Design. Follows Claude's appearance setting (Light, Dark, System).
+@description Soothing pastel theme for Claude. Follows Claude's appearance setting (Light, Dark, System).
 @author Mika Böhme
 @license MIT
 
@@ -42,12 +42,6 @@
  * mixin keeps its old name, .fizzy(). The tint hues (--cds-violet-* and so
  * on) became full 0-900 scales at the same time.
  *
- * Claude Design (claude.ai/design) marks its mode differently: html carries
- * data-theme="dark" or "light", the CDS scale is redeclared on a nested
- * div.cds-root, and the app chrome uses its own --om-* variables. Since
- * 2026-12 it also reads the role tokens. All of it is covered below. (The
- * main app now carries data-theme="claude", which matches none of these.)
- *
  * An artifact opened on its own (claude.ai/artifact/...) is a small page
  * without any of those marks: html carries data-frame-uuid, and data-mode
  * only at times. Its bar has a few variables of its own (--bg, --fg) and
@@ -75,8 +69,6 @@
 	@media (prefers-color-scheme: light) {
 		#claude.mode(system; light; dark; @lightFlavor; light);
 	}
-	#claude.design(dark; light; @darkFlavor; dark);
-	#claude.design(light; dark; @lightFlavor; light);
 	@media screen and (prefers-color-scheme: dark) {
 		#claude.artifact(~':is(:not([data-mode]), [data-mode="system"])'; @darkFlavor; dark);
 	}
@@ -117,6 +109,11 @@
 	   Hover shades get lighter on dark flavors and darker on Latte. */
 	.colors() {
 		#lib.palette();
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
 		/* Set by hand: #lib.defaults() adds a pale ::selection and a
 		   placeholder color that outrank the ones below. */
 		@scheme: if(@flavor = latte, light, dark);
@@ -127,8 +124,8 @@
 		@accent-active: lighten(@accent, @hv2);
 		@red-hover: lighten(@red, @hv);
 		@red-active: lighten(@red, @hv2);
-		@green-hover: lighten(@green, @hv);
-		@peach-hover: lighten(@peach, @hv);
+		@green-hover: lighten(@green-ink, @hv);
+		@peach-hover: lighten(@peach-ink, @hv);
 		/* Faint text, and hues as text: Latte's own are too light to read. */
 		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		@disabled: if(@flavor = latte, @overlay2, @overlay0);
@@ -141,7 +138,7 @@
 		@lavender-ink: mix(@text, @lavender, @ink);
 		@blue-hover: lighten(@blue, @hv);
 		@blue-active: lighten(@blue, @hv2);
-		@lavender-hover: lighten(@lavender, @hv);
+		@lavender-hover: lighten(@lavender-ink, @hv);
 	}
 
 	/* One scale step as hex and as HSL channels ("h s% l%") */
@@ -265,14 +262,14 @@
 		--cds-role-danger-700: mix(@red, @base, 45%);
 		--cds-role-danger-800: mix(@red, @base, 20%);
 		--cds-role-danger-on: @on-accent;
-		--cds-role-success-400: @green;
-		--cds-role-success-450: @green;
+		--cds-role-success-400: @green-ink;
+		--cds-role-success-450: @green-ink;
 		--cds-role-success-700: mix(@green, @base, 45%);
 		--cds-role-success-800: mix(@green, @base, 20%);
 		--cds-role-success-on: @on-accent;
-		--cds-role-warning-200: @peach;
+		--cds-role-warning-200: @peach-ink;
 		--cds-role-warning-250: @peach-hover;
-		--cds-role-warning-300: @peach;
+		--cds-role-warning-300: @peach-ink;
 		--cds-role-warning-700: mix(@peach, @base, 45%);
 		--cds-role-warning-800: mix(@peach, @base, 20%);
 		--cds-role-warning-on: @on-accent;
@@ -380,11 +377,11 @@
 		--cds-fill-accent-hover: @accent-hover;
 		--cds-fill-danger: @red;
 		--cds-fill-danger-hover: @red-hover;
-		--cds-fill-success: @green;
+		--cds-fill-success: @green-ink;
 		--cds-fill-success-hover: @green-hover;
-		--cds-fill-warning: @peach;
+		--cds-fill-warning: @peach-ink;
 		--cds-fill-warning-hover: @peach-hover;
-		--cds-fill-pro: @lavender;
+		--cds-fill-pro: @lavender-ink;
 		--cds-fill-pro-hover: @lavender-hover;
 		--cds-fill-tint-red: @red;
 		--cds-fill-tint-green: @green;
@@ -735,99 +732,6 @@
 		[class] > header::before {
 			background: var(--ground, transparent) !important;
 		}
-	}
-
-	/* Claude Design: html[data-theme] instead of data-mode */
-	.design(@t; @other; @flavor; @dir) {
-		#claude.colors();
-
-		html[data-theme="@{t}"] .cds-root:not([data-mode="@{other}"]) {
-			color-scheme: @scheme;
-			scrollbar-color: @surface2 transparent;
-			#claude.scale(@dir);
-			#claude.tints(@dir);
-			#claude.roles();
-		}
-		/* Role tokens, which Claude Design reads since 2026-12 (fills of
-		   banners and buttons). Its nested roots carry data-mode, so Claude's
-		   rule is up to (0,5,0); this one is (0,5,1). */
-		html[data-theme="@{t}"] .cds-root:not([data-cds-theme], [data-cds-theme] *):not([data-mode="@{other}"]):not([data-mode="system"]) {
-			#claude.fizzy();
-		}
-		html[data-theme="@{t}"] .cds-root {
-			--cds-clay: @accent;
-			--cds-clay-emphasized: @accent;
-			--cds-on-brand: @on-accent;
-		}
-		#claude.parts(~'html[data-theme="@{t}"]');
-
-		/* App chrome. Claude declares these on [data-theme] (0,1,0);
-		   html[data-theme] is (0,1,1). */
-		html[data-theme="@{t}"] {
-			color-scheme: if(@flavor = latte, light, dark);
-			--om-bg-app: @base;
-			--om-bg-panel: @mantle;
-			--om-bg-surface: @mantle;
-			--om-bg-elevated: @base;
-			--om-bg-hover: @surface0;
-			--om-bg-hover-opaque: @surface0;
-			--om-bg-active: @surface1;
-			--om-bg-selected: @surface1;
-			--om-bg-muted: mix(@surface0, @base, 50%);
-			--om-bg-stripe: fade(@text, 2%);
-			--om-bg-tint-design-system: mix(@red, @base, 15%);
-			--om-bg-tint-template: mix(@lavender, @base, 15%);
-			--om-bg-primary-tab-bar: @mantle;
-			--om-bg-secondary-tab-bar: @mantle;
-			--om-bg-error-tint: fade(@red, 15%);
-			--om-bg-intro-splash: @mantle;
-			--om-bg-thumb: @surface1;
-			--om-bg-scrim: fade(@crust, 60%);
-			--om-border-subtle: fade(@text, 10%);
-			--om-border-card: fade(@text, 14%);
-			--om-border-default: fade(@text, 12%);
-			--om-border-strong: fade(@text, 24%);
-			--om-border-focus: @accent;
-			--om-border-modal: @accent;
-			--om-text-primary: @text;
-			--om-text-prose: @subtext1;
-			--om-text-secondary: @subtext0;
-			--om-text-tertiary: @overlay2;
-			--om-text-disabled: @disabled;
-			--om-text-design-system-badge: @maroon;
-			--om-text-inverse: @base;
-			--om-text-link: @accent;
-			--om-accent-primary: @accent;
-			--om-accent-primary-bg: fade(@accent, 16%);
-			--om-accent-primary-tint: fade(@accent, 6%);
-			--om-accent-primary-hover: @accent-hover;
-			--om-accent-primary-active: @accent-active;
-			--om-accent-secondary: @blue;
-			--om-accent-secondary-hover: @blue-hover;
-			--om-accent-secondary-active: @blue-active;
-			--om-accent-success: @green;
-			--om-accent-success-active: @green-hover;
-			--om-accent-sage: @teal;
-			--om-accent-warning: @peach;
-			--om-accent-error: @red;
-			--om-accent-error-hover: @red-hover;
-			--om-accent-error-active: @red-active;
-			--om-accent-pro: @lavender;
-			--om-accent-pro-bg: mix(@lavender, @base, 20%);
-			--om-accent-blue: @blue;
-			--om-accent-blue-bg: fade(@blue, 14%);
-			--om-accent-blue-ring-bg: fade(@blue, 14%);
-			--om-accent-blue-hover: @blue-hover;
-			--om-accent-tray-bg: fade(@sapphire, 9%);
-			--om-accent-tray-border: fade(@sapphire, 35%);
-			--om-accent-tray-label: fade(@sapphire, 78%);
-			--om-accent-review: @sapphire;
-			--om-accent-verifier: @pink;
-			--om-accent-verifier-soft: mix(@pink, @base, 60%);
-			--om-accent-black: @text;
-		}
-
-		#claude.code(~'[data-theme="@{t}"]');
 	}
 
 	/* Code blocks. Claude keeps them dark in both modes and writes the same
