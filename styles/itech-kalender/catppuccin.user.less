@@ -2,7 +2,7 @@
 @name ITECH-Kalender Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/itech-kalender
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/itech-kalender
-@version 2026.11.13
+@version 2026.12.13
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/itech-kalender/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for the ITECH-Kalender (itech-bs14.codeberg.page)
@@ -13,6 +13,8 @@
 @var select lightFlavor "Flavor when your OS is in light mode" ["latte:Latte*", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha"]
 @var select darkFlavor "Flavor when your OS is in dark mode" ["latte:Latte", "frappe:Frappé", "macchiato:Macchiato", "mocha:Mocha*"]
 @var select accentColor "Accent" ["rosewater:Rosewater", "flamingo:Flamingo", "pink:Pink", "mauve:Mauve*", "red:Red", "maroon:Maroon", "peach:Peach", "yellow:Yellow", "green:Green", "teal:Teal", "blue:Blue", "sapphire:Sapphire", "sky:Sky", "lavender:Lavender", "subtext0:Gray"]
+@var checkbox squareCorners "Square corners" 0
+@var checkbox flat "Flat (no shadows or blur)" 0
 ==/UserStyle== */
 
 @import "https://userstyles.catppuccin.com/lib/std/v1.less";
@@ -33,10 +35,17 @@
 
 	#catppuccin(@flavor) {
 		#lib.palette();
-		#lib.defaults();
 		#lib.css-variables();
-
+		/* A pale accent takes the ink of Latte's light hues, so that the words
+		   on a button and the words of a link can be read. 18% is where the
+		   page color on it drops below 4:1. */
+		@hue: @catppuccin[@@flavor][@@accentColor];
+		@accent: if((@flavor = latte) and (luma(@hue) > 18%), mix(@text, @hue, 45%), @hue);
 		@on-accent: if(@flavor = latte, @base, @crust);
+		@placeholder: if(@flavor = latte, @overlay2, @overlay1);
+		--ctp-accent: @accent;
+		--ctp-on-accent: @on-accent;
+		color-scheme: if((@flavor = latte), light, dark);
 
 		/* Event category colors (site variable → Catppuccin). The calendar's JavaScript
 			 also writes the same hex values inline (event dots, month view borders),
@@ -51,6 +60,20 @@
 		@cp: @pink;
 		@moodle: @peach;
 		@nextcloud: @lavender;
+		@flow: @sky;
+
+		/* Titles and counters take the category color as words, so in Latte a
+		   light hue is mixed toward text. Dots and borders keep the pure hue. */
+		@ln-t: if((@flavor = latte) and (luma(@ln) > 18%), mix(@text, @ln, 45%), @ln);
+		@pr-t: if((@flavor = latte) and (luma(@pr) > 18%), mix(@text, @pr, 45%), @pr);
+		@ex-t: if((@flavor = latte) and (luma(@ex) > 18%), mix(@text, @ex, 45%), @ex);
+		@ft-t: if((@flavor = latte) and (luma(@ft) > 18%), mix(@text, @ft, 45%), @ft);
+		@ab-t: if((@flavor = latte) and (luma(@ab) > 18%), mix(@text, @ab, 45%), @ab);
+		@qg-t: if((@flavor = latte) and (luma(@qg) > 18%), mix(@text, @qg, 45%), @qg);
+		@flow-t: if((@flavor = latte) and (luma(@flow) > 18%), mix(@text, @flow, 45%), @flow);
+		/* Badges are filled and carry words */
+		@moodle-f: if((@flavor = latte) and (luma(@moodle) > 18%), mix(@text, @moodle, 45%), @moodle);
+		@nextcloud-f: if((@flavor = latte) and (luma(@nextcloud) > 18%), mix(@text, @nextcloud, 45%), @nextcloud);
 
 		/* ---------- Site variables ---------- */
 		--color-primary: @mantle;          // header, menu panel, toast backgrounds
@@ -62,19 +85,25 @@
 		--color-today: @accent;
 		--color-moodle: @moodle;
 		--color-nextcloud: @nextcloud;
-		--color-ln: @ln;
-		--color-pr: @pr;
-		--color-ex: @ex;
+		--color-ln: @ln-t;
+		--color-pr: @pr-t;
+		--color-ex: @ex-t;
 		--color-fe: @fe;
-		--color-ft: @ft;
-		--color-ab: @ab;
-		--color-qg: @qg;
-		--color-cp: @cp;
+		--color-ft: @ft-t;
+		--color-ab: @ab-t;
+		--color-qg: @qg-t;
+		--color-cp: @qg-t;
+		--color-flow: @flow-t;
 		--color-pflicht: @red;
 		--color-fakultativ: @overlay2;
 		--shadow: 0 2px 8px fade(@crust, 50%);
 
 		scrollbar-color: @surface2 @mantle;
+
+		::selection {
+			background-color: var(--ctp-accent);
+			color: var(--ctp-on-accent);
+		}
 
 		/* ---------- Base ---------- */
 		body {
@@ -103,7 +132,7 @@
 			background: @surface0;
 		}
 		.header__class-badge {
-			background: @yellow;
+			background: @accent;
 			color: @on-accent;
 			box-shadow: none;
 		}
@@ -123,6 +152,18 @@
 			&:hover {
 				background: @surface1;
 			}
+		}
+
+		/* The seasonal banner is a link in a pill, green with a gradient on the site */
+		.seasonal-promo,
+		.seasonal-promo:hover {
+			background: @mantle;
+			border-color: @surface0;
+			color: @accent;
+			box-shadow: none;
+		}
+		.seasonal-promo:hover {
+			background: @surface0;
 		}
 
 		/* ---------- Footer, legend, previews ---------- */
@@ -165,7 +206,7 @@
 			background: @surface0;
 		}
 		.mini-grid__day--other {
-			color: @overlay1;
+			color: @placeholder;
 		}
 		.mini-grid__day.is-today {
 			background: @accent;
@@ -184,17 +225,16 @@
 		.month-cell {
 			border-color: @surface0;
 			&:hover:not(.month-cell--empty) {
-				background: @mantle;
+				background: @surface0;
 			}
 		}
 		.month-cell--empty {
-			background: @crust;
+			background: @mantle;
 		}
 		.month-cell--other .month-cell__number {
-			color: @overlay1;
+			color: @placeholder;
 		}
 		.month-cell.is-today {
-			background: fade(@accent, 8%);
 			box-shadow: inset 0 0 0 2px @accent;
 		}
 		.month-cell.is-today .month-cell__number {
@@ -216,7 +256,7 @@
 			border-color: @surface0;
 		}
 		.week-col__header {
-			background: @crust;
+			background: @mantle;
 			border-bottom-color: @surface0;
 			color: @text;
 		}
@@ -272,6 +312,12 @@
 			background: @fe;
 			color: @on-accent;
 		}
+		.event-card__badge--moodle {
+			background: @moodle-f;
+		}
+		.event-card__badge--nextcloud {
+			background: @nextcloud-f;
+		}
 		.event-card--fe .event-card__title,
 		.event-card--fe .event-card__time,
 		.event-card--fe .event-card__location,
@@ -294,13 +340,13 @@
 
 		/* Holiday banners */
 		.holiday-banner--fe {
-			background: fade(@fe, 15%);
-			color: @fe;
+			background: mix(@fe, @base, 15%);
+			color: @text;
 			border-color: fade(@fe, 35%);
 		}
 		.holiday-banner--ft {
-			background: fade(@ft, 15%);
-			color: @ft;
+			background: mix(@ft, @base, 15%);
+			color: @text;
 			border-color: fade(@ft, 35%);
 		}
 
@@ -340,11 +386,27 @@
 				outline-color: @accent;
 			}
 		}
+		/* The tooltip frame is an outline so that it moves nothing */
 		.staff-time-popover {
-			background: @crust;
+			background: @mantle;
 			color: @text;
-			border: 1px solid @surface0;
+			outline: 1px solid @surface0;
 			box-shadow: 0 8px 24px fade(@crust, 60%);
+		}
+		.staff-tag__absent-btn {
+			background: @surface1;
+			color: @text;
+			box-shadow: none;
+			&:hover,
+			&[aria-expanded="true"] {
+				background: @surface2;
+				color: @text;
+			}
+		}
+		.day-marker--flow {
+			background: mix(@flow, @base, 15%);
+			border-color: fade(@flow, 45%);
+			color: @text;
 		}
 		/* The JavaScript sets --staff-color inline (Flat UI palette): remap known values */
 		#staff(@hex, @c) {
@@ -373,6 +435,7 @@
 		#staff("c8d6e5", @subtext1);
 		#staff("8395a7", @overlay2);
 		#staff("576574", @overlay1);
+		#staff("9ca3af", @overlay1);
 
 		/* ---------- Inline category colors written by JavaScript ---------- */
 		#category(@hex, @c) {
@@ -398,10 +461,11 @@
 		.modal__backdrop {
 			background: fade(@crust, 70%);
 		}
+		/* What floats is base with an accent frame */
 		.overlay__panel {
-			background: @mantle;
+			background: @base;
 			color: @text;
-			border-left: 1px solid @surface0;
+			box-shadow: inset 1px 0 0 @accent;
 		}
 		.overlay__header,
 		.accordion,
@@ -450,9 +514,9 @@
 
 		/* ---------- Modal + toast ---------- */
 		.modal__panel {
-			background: @mantle;
+			background: @base;
 			color: @text;
-			border: 1px solid @surface0;
+			outline: 1px solid @accent;
 			box-shadow: 0 8px 32px fade(@crust, 60%);
 		}
 		.modal__close {
@@ -463,11 +527,48 @@
 			}
 		}
 		.toast {
-			background: @surface0;
+			background: @base;
 			color: @text;
-			border: 1px solid @surface1;
+			outline: 1px solid @accent;
 			box-shadow: 0 4px 16px fade(@crust, 60%);
 		}
 	}
+
+	#itech {
+		/* Round stays what says something by being round: the dots of events and
+		   impulses. :not(#ctp) outranks the site's own rules. */
+		.square(@on) when (@on = 1) {
+			*:not(#ctp, .event-dot, .impulse-dot) {
+				&, &::before, &::after {
+					border-radius: 0 !important;
+				}
+			}
+		}
+
+		/* Frames drawn as a shadow (today's ring, flow markers, staff tags) stay;
+		   the lift of cards, badges, panels and toasts goes. */
+		.flat(@on) when (@on = 1) {
+			:root {
+				--shadow: none;
+			}
+			.header__class-badge,
+			.event-card,
+			.event-card:hover,
+			.modal__panel,
+			.toast,
+			.staff-time-popover,
+			.staff-tag__time-btn,
+			.staff-tag__absent-btn {
+				box-shadow: none !important;
+			}
+			*, *::before, *::after {
+				-webkit-backdrop-filter: none !important;
+				backdrop-filter: none !important;
+			}
+		}
+	}
+
+	#itech.square(@squareCorners);
+	#itech.flat(@flat);
 }
 
