@@ -51,6 +51,8 @@ npm run check -- claude  # one style
 
 `scripts/check.mjs` checks each style's header, compiles it once for every flavor and every accent, rejects any color that doesn't come from the Catppuccin palette, and refuses private hostnames and addresses. A line that has to hold a literal color, such as a selector that matches the site's own inline style, carries a `ctp-allow` comment.
 
+[docs/colors.md](docs/colors.md) says which color goes where, with a picture. A new style follows it, and the existing ones are being brought in line.
+
 The styles follow the layout and the template of [catppuccin/userstyles](https://github.com/catppuccin/userstyles), so any of them can move upstream with little change.
 
 ## License
