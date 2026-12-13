@@ -2,7 +2,7 @@
 @name NetBird Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/netbird
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/netbird
-@version 2026.12.13
+@version 2026.12.13.1
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/netbird/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for the NetBird dashboard, on app.netbird.io and self-hosted. Set your own dashboards' addresses under URLs.
@@ -125,6 +125,120 @@
 	.react-loading-skeleton {
 		--base-color: var(--ctp-surface0) !important;
 		--highlight-color: var(--ctp-surface1) !important;
+	}
+
+	/* Dashboards from v2.97 are built with Tailwind 4, which keeps every color
+	   in a variable. The rules below still name the parts; this catches the
+	   classes that they do not know. */
+	:root {
+		--color-red-50: var(--ctp-text);
+		--color-red-100: var(--ctp-text);
+		--color-red-200: color-mix(in srgb, var(--ctp-red) 40%, var(--ctp-text));
+		--color-red-300: color-mix(in srgb, var(--ctp-red) 72%, var(--ctp-text));
+		--color-red-400: var(--ctp-red);
+		--color-red-500: var(--ctp-red);
+		--color-red-600: var(--ctp-red);
+		--color-red-700: var(--ctp-red);
+		--color-red-800: color-mix(in srgb, var(--ctp-red) 57%, var(--ctp-base));
+		--color-red-900: color-mix(in srgb, var(--ctp-red) 42%, var(--ctp-base));
+		--color-red-950: color-mix(in srgb, var(--ctp-red) 11%, var(--ctp-base));
+		--color-orange-400: var(--ctp-ink-peach);
+		--color-orange-500: var(--ctp-ink-peach);
+		--color-amber-300: var(--ctp-ink-peach);
+		--color-amber-400: var(--ctp-ink-peach);
+		--color-amber-500: var(--ctp-ink-peach);
+		--color-amber-900: color-mix(in srgb, var(--ctp-peach) 36%, var(--ctp-base));
+		--color-yellow-400: var(--ctp-ink-peach);
+		--color-yellow-500: var(--ctp-ink-peach);
+		--color-yellow-600: color-mix(in srgb, var(--ctp-peach) 51%, var(--ctp-base));
+		--color-yellow-900: color-mix(in srgb, var(--ctp-peach) 28%, var(--ctp-base));
+		--color-yellow-950: color-mix(in srgb, var(--ctp-peach) 8%, var(--ctp-base));
+		--color-green-50: var(--ctp-text);
+		--color-green-100: var(--ctp-text);
+		--color-green-200: color-mix(in srgb, var(--ctp-ink-green) 72%, var(--ctp-text));
+		--color-green-300: var(--ctp-ink-green);
+		--color-green-400: var(--ctp-ink-green);
+		--color-green-500: var(--ctp-ink-green);
+		--color-green-800: color-mix(in srgb, var(--ctp-green) 15%, var(--ctp-base));
+		--color-green-900: color-mix(in srgb, var(--ctp-green) 15%, var(--ctp-base));
+		--color-green-950: color-mix(in srgb, var(--ctp-green) 8%, var(--ctp-base));
+		--color-sky-100: var(--ctp-text);
+		--color-sky-200: color-mix(in srgb, var(--ctp-ink-sky) 62%, var(--ctp-text));
+		--color-sky-300: var(--ctp-ink-sky);
+		--color-sky-400: var(--ctp-ink-sky);
+		--color-sky-500: var(--ctp-ink-sky);
+		--color-sky-700: color-mix(in srgb, var(--ctp-sky) 49%, var(--ctp-base));
+		--color-sky-800: color-mix(in srgb, var(--ctp-sky) 38%, var(--ctp-base));
+		--color-sky-900: color-mix(in srgb, var(--ctp-sky) 30%, var(--ctp-base));
+		--color-sky-950: color-mix(in srgb, var(--ctp-sky) 12%, var(--ctp-base));
+		--color-blue-400: var(--ctp-accent);
+		--color-blue-500: var(--ctp-accent);
+		--color-blue-900: color-mix(in srgb, var(--ctp-accent) 44%, var(--ctp-base));
+		--color-indigo-400: var(--ctp-accent);
+		--color-indigo-500: var(--ctp-accent);
+		--color-indigo-950: color-mix(in srgb, var(--ctp-accent) 21%, var(--ctp-base));
+		--color-purple-400: var(--ctp-mauve);
+		--color-purple-500: var(--ctp-mauve);
+		--color-purple-950: color-mix(in srgb, var(--ctp-mauve) 24%, var(--ctp-base));
+		--color-gray-50: var(--ctp-text);
+		--color-gray-100: var(--ctp-text);
+		--color-gray-200: var(--ctp-text);
+		--color-gray-300: var(--ctp-subtext1);
+		--color-gray-400: var(--ctp-subtext0);
+		--color-gray-500: var(--ctp-overlay2);
+		--color-gray-600: var(--ctp-overlay1);
+		--color-gray-700: var(--ctp-surface1);
+		--color-gray-800: var(--ctp-surface0);
+		--color-gray-900: var(--ctp-base);
+		--color-gray-950: var(--ctp-crust);
+		--color-zinc-50: var(--ctp-text);
+		--color-zinc-200: var(--ctp-text);
+		--color-zinc-700: var(--ctp-surface1);
+		--color-zinc-800: var(--ctp-surface0);
+		--color-neutral-50: var(--ctp-text);
+		--color-neutral-100: var(--ctp-text);
+		--color-neutral-200: var(--ctp-text);
+		--color-neutral-300: var(--ctp-subtext1);
+		--color-neutral-400: var(--ctp-overlay2);
+		--color-neutral-500: var(--ctp-overlay2);
+		--color-neutral-800: var(--ctp-surface0);
+		--color-neutral-900: var(--ctp-mantle);
+		--color-neutral-950: var(--ctp-crust);
+		--color-black: var(--ctp-crust);
+		--color-white: var(--ctp-text);
+		--color-nb-gray-50: var(--ctp-text);
+		--color-nb-gray-100: var(--ctp-text);
+		--color-nb-gray-200: var(--ctp-subtext1);
+		--color-nb-gray-250: var(--ctp-subtext1);
+		--color-nb-gray-300: var(--ctp-subtext0);
+		--color-nb-gray-350: var(--ctp-overlay2);
+		--color-nb-gray-400: var(--ctp-subtext0);
+		--color-nb-gray-500: var(--ctp-overlay2);
+		--color-nb-gray-600: var(--ctp-surface2);
+		--color-nb-gray-700: var(--ctp-surface2);
+		--color-nb-gray-800: var(--ctp-surface1);
+		--color-nb-gray-850: var(--ctp-surface1);
+		--color-nb-gray-900: var(--ctp-surface0);
+		--color-nb-gray-910: var(--ctp-surface0);
+		--color-nb-gray-920: var(--ctp-surface0);
+		--color-nb-gray-925: var(--ctp-base);
+		--color-nb-gray-930: var(--ctp-mantle);
+		--color-nb-gray-935: var(--ctp-base);
+		--color-nb-gray-940: var(--ctp-base);
+		--color-nb-gray-950: var(--ctp-base);
+		--color-nb-gray-960: var(--ctp-base);
+		--color-nb-gray: var(--ctp-base);
+		--color-netbird-100: color-mix(in srgb, var(--ctp-accent) 37%, var(--ctp-text));
+		--color-netbird-150: color-mix(in srgb, var(--ctp-accent) 62%, var(--ctp-text));
+		--color-netbird-200: color-mix(in srgb, var(--ctp-accent) 78%, var(--ctp-text));
+		--color-netbird-300: var(--ctp-accent);
+		--color-netbird-400: var(--ctp-accent);
+		--color-netbird-500: var(--ctp-accent);
+		--color-netbird-600: var(--ctp-accent);
+		--color-netbird-900: color-mix(in srgb, var(--ctp-accent) 39%, var(--ctp-base));
+		--color-netbird-950: color-mix(in srgb, var(--ctp-accent) 9%, var(--ctp-base));
+		--color-netbird: var(--ctp-accent);
+		--color-nb-blue-400: var(--ctp-ink-teal);
 	}
 
 	/* Generated from the dashboard's stylesheet. */
@@ -662,119 +776,103 @@
 		background-color: color-mix(in srgb, var(--ctp-surface1) 40%, transparent);
 	}
 	.from-\[\#6697FF\]\/60 /* ctp-allow: Tailwind class name */ {
-		--tw-gradient-from: color-mix(in srgb, var(--ctp-accent) 60%, transparent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: color-mix(in srgb, var(--ctp-accent) 60%, transparent);
 	}
 	.from-\[\#6697FF\]\/90 /* ctp-allow: Tailwind class name */ {
-		--tw-gradient-from: color-mix(in srgb, var(--ctp-accent) 90%, transparent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: color-mix(in srgb, var(--ctp-accent) 90%, transparent);
 	}
 	.from-amber-500 {
-		--tw-gradient-from: var(--ctp-peach) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-peach);
 	}
 	.from-blue-500 {
-		--tw-gradient-from: var(--ctp-accent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-accent);
 	}
 	.from-indigo-500 {
-		--tw-gradient-from: var(--ctp-accent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-accent);
 	}
 	.from-nb-gray {
-		--tw-gradient-from: var(--ctp-base) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-base);
 	}
 	.from-nb-gray-500 {
-		--tw-gradient-from: var(--ctp-overlay0) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-overlay0);
 	}
 	.from-nb-gray-800 {
-		--tw-gradient-from: var(--ctp-surface1) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-surface1);
 	}
 	.from-nb-gray-900\/20 {
-		--tw-gradient-from: color-mix(in srgb, var(--ctp-surface0) 20%, transparent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: color-mix(in srgb, var(--ctp-surface0) 20%, transparent);
 	}
 	.from-nb-gray-920 {
-		--tw-gradient-from: var(--ctp-surface0) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-surface0);
 	}
 	.from-netbird {
-		--tw-gradient-from: var(--ctp-accent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-accent);
 	}
 	.from-netbird-200 {
-		--tw-gradient-from: color-mix(in srgb, var(--ctp-accent) 78%, var(--ctp-text)) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: color-mix(in srgb, var(--ctp-accent) 78%, var(--ctp-text));
 	}
 	.from-netbird-500 {
-		--tw-gradient-from: var(--ctp-accent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-accent);
 	}
 	.from-purple-500 {
-		--tw-gradient-from: var(--ctp-mauve) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-mauve);
 	}
 	.from-sky-500 {
-		--tw-gradient-from: var(--ctp-sky) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-sky);
 	}
 	.from-white {
-		--tw-gradient-from: var(--ctp-text) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: var(--ctp-text);
 	}
 	.via-transparent {
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-to: transparent;
 	}
 	.to-\[\#CE8EE3\]\/70 /* ctp-allow: Tailwind class name */ {
-		--tw-gradient-to: color-mix(in srgb, var(--ctp-mauve) 70%, transparent) var(--tw-gradient-to-position);
+		--tw-gradient-to: color-mix(in srgb, var(--ctp-mauve) 70%, transparent);
 	}
 	.to-\[\#CE8EE3\]\/90 /* ctp-allow: Tailwind class name */ {
-		--tw-gradient-to: color-mix(in srgb, var(--ctp-mauve) 90%, transparent) var(--tw-gradient-to-position);
+		--tw-gradient-to: color-mix(in srgb, var(--ctp-mauve) 90%, transparent);
 	}
 	.to-amber-400 {
-		--tw-gradient-to: var(--ctp-peach) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-peach);
 	}
 	.to-blue-400 {
-		--tw-gradient-to: var(--ctp-accent) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-accent);
 	}
 	.to-indigo-400 {
-		--tw-gradient-to: var(--ctp-accent) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-accent);
 	}
 	.to-nb-gray-200 {
-		--tw-gradient-to: var(--ctp-subtext1) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-subtext1);
 	}
 	.to-nb-gray-300 {
-		--tw-gradient-to: var(--ctp-subtext0) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-subtext0);
 	}
 	.to-nb-gray-600 {
-		--tw-gradient-to: var(--ctp-surface2) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-surface2);
 	}
 	.to-nb-gray-900 {
-		--tw-gradient-to: var(--ctp-surface0) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-surface0);
 	}
 	.to-netbird-100 {
-		--tw-gradient-to: color-mix(in srgb, var(--ctp-accent) 37%, var(--ctp-text)) var(--tw-gradient-to-position);
+		--tw-gradient-to: color-mix(in srgb, var(--ctp-accent) 37%, var(--ctp-text));
 	}
 	.to-netbird-300 {
-		--tw-gradient-to: var(--ctp-accent) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-accent);
 	}
 	.to-netbird-400 {
-		--tw-gradient-to: var(--ctp-accent) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-accent);
 	}
 	.to-netbird-500 {
-		--tw-gradient-to: var(--ctp-accent) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-accent);
 	}
 	.to-purple-400 {
-		--tw-gradient-to: color-mix(in srgb, var(--ctp-mauve) 92%, var(--ctp-text)) var(--tw-gradient-to-position);
+		--tw-gradient-to: color-mix(in srgb, var(--ctp-mauve) 92%, var(--ctp-text));
 	}
 	.to-sky-300 {
-		--tw-gradient-to: var(--ctp-sky) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-sky);
 	}
 	.to-sky-400 {
-		--tw-gradient-to: var(--ctp-sky) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-sky);
 	}
 	.fill-\[\#2496ED\] /* ctp-allow: Tailwind class name */ {
 		fill: var(--ctp-accent);
@@ -1872,15 +1970,15 @@
 		background-color: rgb(from var(--ctp-text) r g b / var(--tw-bg-opacity,1));
 	}
 	.dark\:from-nb-gray-950\/40:is(.dark *) {
-		--tw-gradient-from: color-mix(in srgb, var(--ctp-base) 40%, transparent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: color-mix(in srgb, var(--ctp-base) 40%, transparent);
+		--tw-gradient-to: transparent;
 	}
 	.dark\:from-nb-gray-950\/50:is(.dark *) {
-		--tw-gradient-from: color-mix(in srgb, var(--ctp-base) 50%, transparent) var(--tw-gradient-from-position);
-		--tw-gradient-to: transparent var(--tw-gradient-to-position);
+		--tw-gradient-from: color-mix(in srgb, var(--ctp-base) 50%, transparent);
+		--tw-gradient-to: transparent;
 	}
 	.dark\:to-nb-gray-950:is(.dark *) {
-		--tw-gradient-to: var(--ctp-base) var(--tw-gradient-to-position);
+		--tw-gradient-to: var(--ctp-base);
 	}
 	.dark\:fill-nb-gray-400:is(.dark *) {
 		fill: var(--ctp-subtext0);
@@ -2355,7 +2453,24 @@
 	/* Roles by docs/colors.md. Tailwind's own classes name the parts, and
 	   :not(#ctp) outranks the generated rules above. */
 	/* Header: mantle, solid even under the blur. */
-	.backdrop-blur-lg.bg-nb-gray:not(#ctp) {
+	.backdrop-blur-lg:is(.bg-nb-gray, [class~="dark:bg-nb-gray"]):not(#ctp) {
+		background-color: var(--ctp-mantle);
+	}
+	/* The side menu and the table heads: mantle. Where one is, is surface1. */
+	[class~="group/navigation"]:not(#ctp),
+	th[class~="dark:bg-nb-gray-900"]:not(#ctp) {
+		background-color: var(--ctp-mantle);
+	}
+	[class~="group/navigation"] button:not(#ctp):hover {
+		background-color: var(--ctp-surface0);
+	}
+	[class~="group/navigation"] button[class~="dark:bg-nb-gray-900"]:not([role="combobox"], #ctp),
+	[class~="group/navigation"] button[class~="dark:bg-nb-gray-900"]:not([role="combobox"], #ctp):hover,
+	[role="tablist"][aria-orientation="vertical"] [role="tab"][data-state="active"]:not(#ctp) {
+		background-color: var(--ctp-surface1);
+	}
+	/* The cards of the settings, which are one large switch each */
+	[role="switch"].border.rounded-md:not(#ctp) {
 		background-color: var(--ctp-mantle);
 	}
 	/* What floats: dialogs, menus, lists, popovers and notices are base with
@@ -2365,7 +2480,7 @@
 		border-color: var(--ctp-accent);
 	}
 	/* Tooltips */
-	[class~="dark:bg-nb-gray-920"][class~="dark:text-neutral-50"]:not(#ctp) {
+	[class~="dark:bg-nb-gray-920"][class~="dark:text-neutral-50"]:not([role="dialog"], [role="menu"], [role="listbox"], #ctp) {
 		background-color: var(--ctp-mantle);
 		border-color: var(--ctp-surface0);
 	}
@@ -2396,6 +2511,62 @@
 		background-color: var(--ctp-mantle);
 	}
 
+	/* The sign-in page of a self-hosted NetBird, which has a stylesheet of its
+	   own. It is dark in both modes; here it follows the flavor. */
+	body:has(> .nb-container) {
+		color: var(--ctp-text);
+		background-color: var(--ctp-base);
+	}
+	.nb-logo path {
+		&[fill="#F2F2F2"] { /* ctp-allow: matches the attribute */
+			fill: var(--ctp-text);
+		}
+		&:not([fill="#F2F2F2"]) { /* ctp-allow: matches the attribute */
+			fill: var(--ctp-peach);
+		}
+		&:last-child:not([fill="#F2F2F2"]) { /* ctp-allow: matches the attribute */
+			fill: color-mix(in srgb, var(--ctp-peach) 60%, var(--ctp-red));
+		}
+	}
+	.nb-card {
+		background-color: var(--ctp-mantle);
+		border-color: var(--ctp-surface0);
+	}
+	.nb-heading {
+		color: var(--ctp-text);
+	}
+	.nb-subheading,
+	.nb-label {
+		color: var(--ctp-subtext0);
+	}
+	.nb-btn:not(#ctp) {
+		color: var(--ctp-on-accent);
+		background-color: var(--ctp-accent);
+		&:hover {
+			background-color: var(--ctp-accent-hover);
+		}
+	}
+	.nb-btn-connector {
+		color: var(--ctp-text);
+		background-color: var(--ctp-surface0);
+		border-color: var(--ctp-surface2);
+		&:hover {
+			background-color: var(--ctp-surface1);
+			border-color: var(--ctp-surface2);
+		}
+	}
+	.nb-error {
+		color: var(--ctp-text);
+		background-color: color-mix(in srgb, var(--ctp-red) 15%, var(--ctp-base));
+		border-color: var(--ctp-red);
+	}
+	.nb-link {
+		color: var(--ctp-accent);
+	}
+	.nb-divider {
+		background-color: var(--ctp-surface0);
+	}
+
 	#nb.square(@squareCorners);
 	#nb.flat(@flat);
 }
@@ -2416,6 +2587,7 @@
 		@on-accent: if(@flavor = latte, @base, @crust);
 		--ctp-accent: @accent;
 		--ctp-on-accent: @on-accent;
+		--ctp-accent-hover: if(@flavor = latte, darken(@accent, 8%), lighten(@accent, 8%));
 		--ctp-placeholder: if(@flavor = latte, @overlay2, @overlay1);
 		--ctp-disabled: if(@flavor = latte, @overlay2, @overlay0);
 		/* Hues as words: the same mix in Latte. Icons and fills keep the pure hue. */
@@ -2458,7 +2630,8 @@
 			--xy-node-boxshadow-hover-default: none !important;
 			--xy-controls-box-shadow-default: none !important;
 		}
-		[data-sonner-toast] {
+		[data-sonner-toast],
+		.nb-card {
 			box-shadow: none !important;
 		}
 	}
