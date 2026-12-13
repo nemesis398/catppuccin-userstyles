@@ -14,14 +14,29 @@ The style follows AdGuard Home's own theme setting (at the bottom of every page)
 
 AdGuard Home keeps most of its colors in variables, and the style sets them per flavor. The rest comes from the Tabler and Bootstrap CSS underneath, which writes colors as literals: every rule of AdGuard's stylesheet that sets a color is repeated in its original order, with each literal replaced by a palette variable. It was generated from AdGuard Home v0.107.79.
 
+## Colors
+
+Which color a part gets follows the [color guide](../../docs/colors.md). It differs from AdGuard's own look, which puts the page on a darker step than its cards: here the page is base, and cards, fields, the header and the footer are mantle. Menus, dialogs and popovers are base with an accent frame, and a toast is base framed in red (an error) or the accent. AdGuard's green is its brand, so it is the accent: the active tab, the "Save" and "Add" buttons (`btn-success`). Other buttons rest on surface0 and go to surface1 under the pointer. Warnings are peach and information is blue. In Latte, a pale accent and the light hues that color words are mixed 45% toward text.
+
+## Square corners and Flat
+
+Two settings, both off by default.
+
+- **Square corners** takes off the rounding. Avatars with their status dot, status and unread dots, radio buttons, the knob of a switch and the spinner of a button keep their shape.
+- **Flat** takes off shadows and blur and makes the "no data" panel of a table solid. Frames, focus rings, the sort marker in a table head and the dark layer behind a dialog stay.
+
 ## Known gaps
 
-- In Latte, AdGuard's green and peach accents (the active tab, the "Add" buttons, the statistics percentages) stay below 3:1 contrast against the background. That is Latte's own green and peach.
+- `btn-primary` and `btn-success` are both the accent now. Where a page has both, only the label tells them apart.
+- The yellow of a query log row (`logs__row--yellow`) stays yellow, because it was not possible to see what it marks. The colored hues of Tabler's utility classes (`bg-yellow`, `text-green`) keep their hue.
+- A hue used as a word in Latte is mixed toward text, so it reads, and no longer looks like the pure color of the palette.
 
 ## Verified
 
 | Date | AdGuard Home | Pages | Result |
 |---|---|---|---|
 | 2026-10-29 | v0.107.79 | dashboard, query log, filters, settings, DNS settings, clients, setup guide | No color outside the active flavor's palette on any visible element, and no text below 3:1 contrast apart from the gap above. Mocha, Frappé and Macchiato with the Dark theme, Latte with the Light theme. |
+
+| 2026-12-13 | v0.107.79 style, login page of a running instance | the login page with the real stylesheet, in Mocha and in Latte (also with the yellow accent and with both switches on), and a test page built from the classes of this style: header with tabs, cards, buttons, fields, alerts, a table, pagination, list group, menus, popover, dialog, toasts and tooltips | The colors of the guide and no text below 3:1 in Mocha and Latte. With both switches on only radio buttons and the knob of a switch stay round. Behind the login, the dashboard, query log, settings and the real dialogs were not seen, only compiled. Frappé and Macchiato were only compiled. The accent frame of toasts, tooltips, the nested menu and the tool's own outlines were read from computed styles, not from a real page. |
 
 No screenshots, because the instance it was checked on shows private hosts and clients.
