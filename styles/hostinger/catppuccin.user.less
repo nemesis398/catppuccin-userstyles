@@ -2,7 +2,7 @@
 @name Hostinger Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/hostinger
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/hostinger
-@version 2026.12.13.1
+@version 2026.12.14
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/hostinger/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for Hostinger's hPanel
@@ -2254,6 +2254,30 @@
 		--uplift-sidebar-active-bg: var(--ctp-surface1);
 		--uplift-sidebar-hover-bg: var(--ctp-surface0);
 		--uplift-panel-stroke: var(--ctp-surface0);
+	}
+	/* hPanel gives the header of the light mode its brand purple. */
+	#app-wrapper:not(#ctp) #header__top:not(#ctp) {
+		--uplift-header-bg: var(--ctp-mantle);
+		--uplift-header-fg: var(--ctp-text);
+		--uplift-header-icon: var(--ctp-text);
+		--uplift-header-button-fg: var(--ctp-accent);
+		--uplift-header-button-border: var(--ctp-surface2);
+		.header-pill--brand {
+			background-color: var(--ctp-surface0);
+			&:hover {
+				background-color: var(--ctp-surface1);
+			}
+			&, .h-typography {
+				color: var(--ctp-text);
+			}
+		}
+	}
+	/* The quiet button on a recommendation was text on text in the light mode. */
+	.home-banner-tile__cta.h-button-v2--outline-neutral:not(#ctp) {
+		background-color: var(--ctp-surface0);
+		&:hover {
+			background-color: var(--ctp-surface1);
+		}
 	}
 	/* The hint on the globe of the VPS page takes its color inline. */
 	.vps-list-globe-overlay__hint:not(#ctp) .h-typography {
