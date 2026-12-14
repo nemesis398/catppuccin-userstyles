@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks every style in styles/: header, compile per flavor and accent,
-// palette-only colors, and no private hosts. Exit 1 on any error.
+// palette-only colors, its README with pictures, and no private hosts.
+// Exit 1 on any error.
 //
 //   npm run check                 all styles
 //   npm run check -- claude       one style
@@ -26,6 +27,12 @@ const SWITCHES = ["squareCorners", "flat"];
 
 // Strings that must never be published: our own network and domains.
 const PRIVATE = [/\b10\.69\.\d/, /\b192\.168\.\d/, /runeknowledge/i, /familieboehme/i, /\bmboehme\b/];
+
+// The pictures of a style, see scripts/shoot.mjs.
+const PICTURES = ["default.webp", "options.webp", "flavors.webp"];
+
+// Its server didn't answer when the pictures were taken.
+const NO_PICTURES = ["itech-moodle"];
 
 // A line containing this marker may hold a literal color, e.g. a selector
 // that matches the site's own inline style.
@@ -168,10 +175,45 @@ function checkSelectors(output, errors) {
 	}
 }
 
-function checkPrivate(src, errors) {
+function checkPrivate(src, errors, file = "") {
 	src.split("\n").forEach((line, i) => {
-		for (const re of PRIVATE) if (re.test(line)) errors.push(`line ${i + 1}: private string ${re}`);
+		for (const re of PRIVATE) if (re.test(line)) errors.push(`${file}line ${i + 1}: private string ${re}`);
 	});
+}
+
+// The names of the chunks in a WebP file, or null when it is none.
+function webpChunks(data) {
+	if (data.toString("latin1", 0, 4) !== "RIFF" || data.toString("latin1", 8, 12) !== "WEBP") return null;
+	const names = [];
+	for (let at = 12; at + 8 <= data.length; ) {
+		names.push(data.toString("latin1", at, at + 4).trim());
+		const size = data.readUInt32LE(at + 4);
+		at += 8 + size + (size % 2);
+	}
+	return names;
+}
+
+// A style's README has the install button and shows its pictures, and no
+// picture carries metadata.
+function checkReadme(slug, dir, errors) {
+	const readme = join(dir, "README.md");
+	if (!existsSync(readme)) return errors.push("README.md missing");
+	const text = readFileSync(readme, "utf8");
+	checkPrivate(text, errors, "README.md ");
+	const install = `[![Install with Stylus](../../docs/install.svg)](https://${REPO}/raw/main/styles/${slug}/catppuccin.user.less)`;
+	if (!text.includes(install)) errors.push("README.md has no install button that leads to this style");
+	if (NO_PICTURES.includes(slug)) return;
+	for (const name of PICTURES) {
+		const file = join(dir, "assets", name);
+		if (!existsSync(file)) {
+			errors.push(`assets/${name} missing; see scripts/shoot.mjs`);
+			continue;
+		}
+		const chunks = webpChunks(readFileSync(file));
+		if (!chunks) errors.push(`assets/${name} is no WebP`);
+		for (const c of chunks ?? []) if (c === "EXIF" || c === "XMP") errors.push(`assets/${name} holds ${c} metadata`);
+		if (!text.includes(`](assets/${name})`)) errors.push(`README.md does not show assets/${name}`);
+	}
 }
 
 // Stylus prepends one `@name: value;` line per variable, so we do too.
@@ -192,7 +234,7 @@ async function checkStyle(slug, lib) {
 	const file = join(dir, "catppuccin.user.less");
 	const errors = [];
 	if (!existsSync(file)) return [`${file} missing`];
-	if (!existsSync(join(dir, "README.md"))) errors.push("README.md missing");
+	checkReadme(slug, dir, errors);
 
 	const src = readFileSync(file, "utf8");
 	checkPrivate(src, errors);

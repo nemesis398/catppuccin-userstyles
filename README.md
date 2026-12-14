@@ -2,6 +2,45 @@
 
 [Catppuccin](https://catppuccin.com) themes for the [Stylus](https://github.com/openstyles/stylus) browser extension, for sites the [official collection](https://github.com/catppuccin/userstyles) doesn't cover. Every style offers all four flavors and every accent, with Mocha and Mauve as the default.
 
+![A repository on Forgejo in one picture, cut diagonally into Latte, Frappé, Macchiato and Mocha](styles/forgejo/assets/default.webp)
+
+## Gallery
+
+Each picture shows one page in all four flavors, from left to right: Latte, Frappé, Macchiato and Mocha. **They all show the default settings**, with round corners and the Mauve accent. Click a style to see it with **Square corners** and **Flat** turned on, too.
+
+<table>
+<tr>
+<td width="50%"><a href="styles/adguard-home"><img src="styles/adguard-home/assets/default.webp" alt="AdGuard Home in all four flavors"></a><br><a href="styles/adguard-home"><b>AdGuard Home</b></a></td>
+<td width="50%"><a href="styles/ansible-docs"><img src="styles/ansible-docs/assets/default.webp" alt="Ansible Docs in all four flavors"></a><br><a href="styles/ansible-docs"><b>Ansible Docs</b></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="styles/apple-music"><img src="styles/apple-music/assets/default.webp" alt="Apple Music in all four flavors"></a><br><a href="styles/apple-music"><b>Apple Music</b></a></td>
+<td width="50%"><a href="styles/authelia"><img src="styles/authelia/assets/default.webp" alt="Authelia in all four flavors"></a><br><a href="styles/authelia"><b>Authelia</b></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="styles/claude"><img src="styles/claude/assets/default.webp" alt="Claude in all four flavors"></a><br><a href="styles/claude"><b>Claude</b></a></td>
+<td width="50%"><a href="styles/element"><img src="styles/element/assets/default.webp" alt="Element in all four flavors"></a><br><a href="styles/element"><b>Element</b></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="styles/forgejo"><img src="styles/forgejo/assets/default.webp" alt="Forgejo in all four flavors"></a><br><a href="styles/forgejo"><b>Forgejo</b></a></td>
+<td width="50%"><a href="styles/hostinger"><img src="styles/hostinger/assets/default.webp" alt="Hostinger in all four flavors"></a><br><a href="styles/hostinger"><b>Hostinger</b></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="styles/itech-kalender"><img src="styles/itech-kalender/assets/default.webp" alt="ITECH-Kalender in all four flavors"></a><br><a href="styles/itech-kalender"><b>ITECH-Kalender</b></a></td>
+<td width="50%"><a href="styles/languagetool"><img src="styles/languagetool/assets/default.webp" alt="LanguageTool in all four flavors"></a><br><a href="styles/languagetool"><b>LanguageTool</b></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="styles/netbird"><img src="styles/netbird/assets/default.webp" alt="NetBird in all four flavors"></a><br><a href="styles/netbird"><b>NetBird</b></a></td>
+<td width="50%"><a href="styles/proxmox-ve"><img src="styles/proxmox-ve/assets/default.webp" alt="Proxmox VE in all four flavors"></a><br><a href="styles/proxmox-ve"><b>Proxmox VE</b></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="styles/unifi-os-server"><img src="styles/unifi-os-server/assets/default.webp" alt="UniFi OS Server in all four flavors"></a><br><a href="styles/unifi-os-server"><b>UniFi OS Server</b></a></td>
+<td width="50%"><a href="styles/youtube"><img src="styles/youtube/assets/default.webp" alt="YouTube in all four flavors"></a><br><a href="styles/youtube"><b>YouTube</b></a></td>
+</tr>
+</table>
+
+The ITECH Moodle has no picture yet. Where a page belongs to an account, the names and addresses in the picture are invented.
+
 ## Styles
 
 | Style | Sites | Install |
@@ -25,7 +64,7 @@
 ## Install
 
 1. Install [Stylus](https://github.com/openstyles/stylus) for your browser.
-2. Click a style's install link above. Stylus opens the style and offers to install it.
+2. Click a style's install link above, or the button on its page. Stylus opens the style and offers to install it.
 3. Stylus checks the link for updates, so a fixed style reaches you on its own.
 
 ## Settings
@@ -50,7 +89,13 @@ npm run check            # every style
 npm run check -- claude  # one style
 ```
 
-`scripts/check.mjs` checks each style's header, compiles it once for every flavor, every accent and each of the two switches, rejects any color that doesn't come from the Catppuccin palette, and refuses private hostnames and addresses. A line that has to hold a literal color, such as a selector that matches the site's own inline style, carries a `ctp-allow` comment.
+`scripts/check.mjs` checks each style's header, compiles it once for every flavor, every accent and each of the two switches, rejects any color that doesn't come from the Catppuccin palette, refuses private hostnames and addresses in the style and its README, and makes sure that every style has its install button and its pictures, and that no picture holds metadata. A line that has to hold a literal color, such as a selector that matches the site's own inline style, carries a `ctp-allow` comment.
+
+`scripts/shoot.mjs` takes the pictures of a style in all four flavors, with the default settings and with both options on. The pages are in `scripts/shots.json`. AdGuard Home, Authelia, Element and Forgejo need a local copy of the app at the address in that file, and the pages behind a login were taken by hand in a signed-in browser. The script needs Chromium, ImageMagick and Catppuccin's [catwalk](https://github.com/catppuccin/catwalk).
+
+```sh
+node scripts/shoot.mjs ansible-docs
+```
 
 [docs/colors.md](docs/colors.md) says which color goes where, with a picture. Every style follows it.
 

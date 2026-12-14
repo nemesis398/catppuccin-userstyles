@@ -2,6 +2,22 @@
 
 Catppuccin for the [NetBird](https://netbird.io) dashboard, on app.netbird.io and on self-hosted instances: the Control Center graph, peers, access control, network routing, DNS, team, activity and settings.
 
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/netbird/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension. For an instance of your own, enter its address afterward, see [Setup](#setup).
+
+![NetBird in Latte, Frappé, Macchiato and Mocha, cut diagonally: the list of peers](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha. The names and addresses in the pictures are invented.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
+
 ## Setup
 
 app.netbird.io works without setup. For a self-hosted dashboard, open the style's settings in Stylus and enter it under **URLs of your self-hosted NetBird dashboards**, without `https://`, for example `netbird\.example\.com`. Put a backslash before every dot and colon. Stylus hands the value to Less as it is, so a bare dot or colon breaks the style, which Stylus then reports as empty, and in an IP address it changes the address without an error. Separate several dashboards with commas, and add the port if it is not the default one (`localhost\:8080`).
@@ -41,5 +57,6 @@ Two settings, both off by default.
 | 2026-10-29 | v2.95.0 (management v0.81.4) | Control Center, peers, policies, groups, posture checks, networks, routes, nameservers, zones, users, audit events, settings | No color outside the active flavor's palette on any visible element in Mocha, Frappé, Macchiato and Latte, and no text below 3:1 contrast in the dark flavors. In Latte, the gaps above. |
 | 2026-12-13 | app.netbird.io, scripts of the sign-in page | No signed-in page. Only the colors compiled for all flavors and accents; a hand-made page with NetBird's own class names (header, buttons, field, dialog, menu, tooltip, toast, badge) in Mocha, Frappé and Latte with the yellow accent, and with both switches on. | The colors of the guide, and no text below 3:1 apart from the gaps above. Which part of the real dashboard uses which class was read from its scripts, not seen: the table head, cards and the sidebar were not checked. Selected and hovered rows were only compiled. |
 | 2026-12-13 (signed in) | v2.97.0 (management v0.83.1) | peers, access control, settings and the menus on a self-hosted instance; its sign-in page | The dashboard in Mocha with Square corners: the colors of the guide after the fixes of this day (header, side menu, table heads, cards, banner, selected entries). The peers and the settings were looked at again with the finished style installed. The sign-in page in Mocha and Latte with both switches on: every color on the palette, no text below 3:1. |
+| 2026-12-14 (signed in) | v2.97.0 (management v0.83.1) | peers | In all four flavors, with the default settings and with both options on, for the pictures: the colors of the guide, nothing had to change. |
 
-The first row was checked on a self-hosted instance. No screenshots, because the instance shows private peers and users.
+The first row was checked on a self-hosted instance.

@@ -2,6 +2,22 @@
 
 Catppuccin for the [Authelia](https://www.authelia.com) portal: the sign-in page, the second-factor pages and the user settings with their security and two-factor sections.
 
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/authelia/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension. Enter the address of your instance afterward, see [Setup](#setup).
+
+![Authelia in Latte, Frappé, Macchiato and Mocha, cut diagonally: the sign-in page](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha. The pictures show a test copy with invented data.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
+
 ## Setup
 
 Open the style's settings in Stylus and enter your portals under **URLs of your Authelia portals**, without `https://`, for example `auth\.example\.com`. Put a backslash before every dot and colon. Stylus hands the value to Less as it is, so a bare dot or colon breaks the style, which Stylus then reports as empty, and in an IP address it changes the address without an error. Separate several portals with commas, and add the port if it is not the default one (`localhost\:9091`).
@@ -46,5 +62,3 @@ Two settings, both off by default.
 |---|---|---|---|
 | 2026-11-14 | 4.39.28 | sign-in, one-time password, settings, security, two-factor settings | No color outside the active flavor's palette on any visible element, and no text below 3:1 contrast, in Mocha, Frappé and Macchiato with the `dark` theme and Latte with `light`. Toasts, the strength bar, the countdown dial, the security key and push icons and the legacy security key notice were checked on a test page built from Authelia's own stylesheets and class names, not on the live portal. |
 | 2026-12-13 | 4.39 | the sign-in page, live | The colors of the guide and no text below 3:1 in Mocha, Latte, and Latte with the yellow accent, with both switches on. Dialog, toast, tooltip, secondary and outlined buttons, the delete and success buttons, the switch and a card were checked on a test page built from Authelia's own stylesheet and class names, in Mocha and Latte. The second-factor pages, settings and the other pages were not looked at; Frappé and Macchiato were only compiled. |
-
-No screenshots, because the portal it was checked on is private.

@@ -2,6 +2,22 @@
 
 Catppuccin for [Element Web](https://github.com/element-hq/element-web), the Matrix client, on [app.element.io](https://app.element.io) and on your own instances.
 
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/element/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension. For an instance of your own, enter its address afterward, see [Setup](#setup).
+
+![Element in Latte, Frappé, Macchiato and Mocha, cut diagonally: a room](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha. The pictures show a test server with invented people.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
+
 ## Setup
 
 app.element.io works right away. For an instance of your own, open the style's settings in Stylus and enter it under **URLs of your own Element instances**, without `https://`, for example `chat\.example\.com`. Put a backslash before every dot and colon. Stylus hands the value to Less as it is, so a bare dot or colon breaks the style, which Stylus then reports as empty, and in an IP address it changes the address without an error. Separate several instances with commas, and add the port if it is not the default one (`localhost\:8080`).

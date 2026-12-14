@@ -2,6 +2,22 @@
 
 Catppuccin for the [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) web interface: the dashboard with its statistics cards and charts, the query log, filters, settings, clients and the setup guide.
 
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/adguard-home/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension. Enter the address of your instance afterward, see [Setup](#setup).
+
+![AdGuard Home in Latte, Frappé, Macchiato and Mocha, cut diagonally: the dashboard](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha. The pictures show a test copy with invented data.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
+
 ## Setup
 
 Open the style's settings in Stylus and enter your instances under **URLs of your AdGuard Home instances**, without `http://` but with the port if it is not 80, for example `dns\.example\.com` or `192\.0\.2\.53\:3000`. Put a backslash before every dot and colon. Stylus hands the value to Less as it is, so a bare dot or colon breaks the style, which Stylus then reports as empty, and in an IP address it changes the address without an error. Separate several instances with commas.
@@ -39,5 +55,3 @@ Two settings, both off by default.
 | 2026-12-13 | v0.107.79 style, login page of a running instance | the login page with the real stylesheet, in Mocha and in Latte (also with the yellow accent and with both switches on), and a test page built from the classes of this style: header with tabs, cards, buttons, fields, alerts, a table, pagination, list group, menus, popover, dialog, toasts and tooltips | The colors of the guide and no text below 3:1 in Mocha and Latte. With both switches on only radio buttons and the knob of a switch stay round. Behind the login, the dashboard, query log, settings and the real dialogs were not seen, only compiled. Frappé and Macchiato were only compiled. The accent frame of toasts, tooltips, the nested menu and the tool's own outlines were read from computed styles, not from a real page. |
 | 2026-12-13 (fix) | v0.107.79 | the same login page, with a test page of the active tab and the table's page field and select | The active tab in the accent and the page field and select in mantle with a surface2 frame, in Mocha and in Latte, with both switches on and off, no text below 3:1. The tab under the pointer and the focus frame of the field were not tried, only compiled. |
 | 2026-12-13 (signed in) | v0.107.79 | dashboard, query log with a row's menu and the details of an answer, settings, clients, setup guide | In Mocha with Square corners, and the settings and clients also in Latte: the colors of the guide after the fixes of this day (quiet buttons, checked boxes, the filters of the dark theme). The frame of the menu that pauses the protection was only compiled. |
-
-No screenshots, because the instance it was checked on shows private hosts and clients.

@@ -1,0 +1,63 @@
+{
+	"adguard-home": {
+		"url": "http://127.0.0.1:3902/"
+	},
+	"ansible-docs": {
+		"url": "https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/copy_module.html"
+	},
+	"apple-music": {
+		"url": "https://music.apple.com/us/new",
+		"wait": 8000,
+		"remove": [
+			"iframe",
+			".player-bar",
+			"[class*=banner]",
+			"[class*=locale-switcher]",
+			"[class*=upsell]"
+		]
+	},
+	"authelia": {
+		"url": "https://auth.example.test:3905/",
+		"flags": [
+			"--ignore-certificate-errors",
+			"--host-resolver-rules=MAP auth.example.test 127.0.0.1"
+		]
+	},
+	"element": {
+		"url": "http://127.0.0.1:3904/#/room/#weather:example.org",
+		"wait": 12000,
+		"remove": [
+			".mx_ToastContainer"
+		]
+	},
+	"forgejo": {
+		"url": "http://127.0.0.1:3901/ada/weather-station"
+	},
+	"itech-kalender": {
+		"url": "https://itech-bs14.codeberg.page/ITECH-Kalender/CLASS/",
+		"remove": [
+			".event-qr",
+			".seasonal-promo-wrap"
+		],
+		"run": "document.querySelector('#class-badge-label').textContent = 'Class'; document.querySelectorAll('.staff-tag__label').forEach((e, i) => { e.textContent = 'ABCDEFGH'[i % 8]; }); document.querySelectorAll('.impulse-text').forEach((e) => { e.textContent = e.textContent.replace(/\\s*\\([^)]*\\)/g, '').replace(/\\s+R\\d+$/, ''); })"
+	},
+	"itech-moodle": {
+		"url": "https://moodle.itech-bs14.de/login/index.php",
+		"wait": 5000
+	},
+	"languagetool": {
+		"url": "https://languagetool.org/",
+		"wait": 6000,
+		"remove": [
+			"[id^=CybotCookiebot]"
+		],
+		"run": "document.documentElement.setAttribute('data-force-appearance', 'SCHEME'); document.querySelector('.welcome-editor__footer__button--example').click()",
+		"settle": 4000
+	},
+	"youtube": {
+		"url": "https://www.youtube.com/@BlenderOfficial/videos",
+		"wait": 5000,
+		"run": "[...document.querySelectorAll('button')].find((b) => /^Reject all$/.test(b.innerText.trim()))?.click()",
+		"settle": 8000
+	}
+}

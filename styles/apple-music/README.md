@@ -2,9 +2,21 @@
 
 Catppuccin for Apple Music on the web ([music.apple.com](https://music.apple.com) and the beta): the sidebar, browse pages, album and playlist pages, the player and the upsell banner.
 
-| Mocha | Latte |
-|---|---|
-| ![Mocha](assets/mocha.jpg) | ![Latte](assets/latte.jpg) |
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/apple-music/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension.
+
+![Apple Music in Latte, Frappé, Macchiato and Mocha, cut diagonally: the page with new music](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
 
 ## How the flavor is chosen
 
