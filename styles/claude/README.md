@@ -2,6 +2,22 @@
 
 Catppuccin for [Claude](https://claude.ai).
 
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/claude/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension.
+
+![Claude in Latte, Frappé, Macchiato and Mocha, cut diagonally: the start page](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha. The names of the chats and projects in the pictures are invented.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
+
 ## How the flavor is chosen
 
 The style follows Claude's appearance setting (Settings, Appearance). **Dark** uses your Dark Flavor, **Light** your Light Flavor, and **System** follows your OS. Code blocks, which Claude keeps dark in both of its modes, follow the flavor too.
@@ -35,8 +51,6 @@ Two settings, both off by default.
 | 2026-12-02 | `2b4f74e89f` | new chat page, a chat with code blocks, Claude Design start page | Mocha (dark mode) on all three pages and Latte on the chat page: no color outside the palette on any visible element, apart from shades the style mixes from it on purpose (tint scales, the lightest gray steps). Latte was checked by switching the page's `data-mode` in place, not through Claude's setting. Frappé and Macchiato were only compiled. |
 | 2026-12-13 | not read | new chat page, projects, a project thread, the model menu, the menu of the message box, search | The colors of the guide in Mocha, and both switches on. The changed rules were added to the page next to the installed style, not through Stylus. Latte on the new chat page, by switching the page's `data-mode`: no text of Claude's own below 3:1, apart from small colored icons and a shortcut under the pointer. Frappé, Macchiato, Claude Design, Settings, Customize and Plugins were not looked at; the style compiles in all four flavors. |
 | 2026-12-13 | not read | the bar and the canvas of an artifact opened on its own | The bar in Mocha on the live page. The canvas only on a test page rebuilt from its colors and classes, in Mocha and Latte with the switches on and off. |
-
-No screenshots, because every page shows the account's name and chats.
 
 ## Credits
 

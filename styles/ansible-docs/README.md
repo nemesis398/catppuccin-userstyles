@@ -6,9 +6,21 @@ Catppuccin for [docs.ansible.com](https://docs.ansible.com). The site runs three
 - the landing pages (`/`, users, ecosystem and the other Nikola pages),
 - the MkDocs Material docs (Ansible Lint, Navigator, Molecule, the dev tools and the other MkDocs projects).
 
-| Mocha | Latte |
-|---|---|
-| ![Mocha](assets/mocha.jpg) | ![Latte](assets/latte.jpg) |
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/ansible-docs/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension.
+
+![Ansible Docs in Latte, Frappé, Macchiato and Mocha, cut diagonally: the page of a module](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
 
 ## How the flavor is chosen
 

@@ -2,6 +2,22 @@
 
 Catppuccin for [Hostinger](https://www.hostinger.com)'s control panel, hPanel: the home page, websites, domains and DNS, e-mail, VPS, the API page, the marketplace and the account settings.
 
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/hostinger/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension.
+
+![Hostinger in Latte, Frappé, Macchiato and Mocha, cut diagonally: the home page](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha. The domains in the pictures are invented.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
+
 ## How the flavor is chosen
 
 The style follows hPanel's own theme setting: your Dark Flavor in dark mode, your Light Flavor in light mode.
@@ -42,5 +58,4 @@ Two settings, both off by default.
 | 2026-12-13 | a hand-made page with hPanel's tokens, no signed-in page | The colors of the guide and no text below 3:1 in Mocha and in Latte with the yellow accent, in the light mode, and with both switches on (the avatar stayed round). Compiled only: the dark mode, Frappé and Macchiato, and every real hPanel page. |
 | 2026-12-13 (fix) | the same hand-made page, with a popover, an action menu, a dialog, a list box and a date picker | Each is base with a 1 px accent outline, in Mocha with the dark mode and in Latte with the light mode, and the outline stays with Flat on (seen in a screenshot of Mocha). Compiled only: the real hPanel classes of modals and dropdowns, and the action menu below 768px, which keeps its backdrop and gets no frame. |
 | 2026-12-13 (signed in) | home, VPS, the account menu | In Mocha with Square corners, and home and VPS also in Latte: page, cards, menus and buttons have the colors of the guide after the fixes of this day. Billing was seen in Mocha with the finished style. |
-
-No screenshots, because the account shows private domains and servers.
+| 2026-12-14 (signed in) | home | The header of the light mode was hPanel's brand purple and is mantle now, and the quiet button on a recommendation was text on text in Latte and is surface0 now. Seen in all four flavors, with the default settings and with both options on. Their color under the pointer was only compiled. |

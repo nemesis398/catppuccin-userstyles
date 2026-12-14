@@ -2,6 +2,10 @@
 
 Catppuccin for the Moodle of the Berufliche Schule ITECH Hamburg ([moodle.itech-bs14.de](https://moodle.itech-bs14.de)).
 
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/itech-moodle/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension.
+
 ## How the flavor is chosen
 
 The style follows the site's own dark mode, which sets `data-bs-theme` on `<html>`. In dark mode it uses your Dark Flavor. Light mode stays the site's own unless you tick **Also theme the site's light mode** in the style's settings; then it uses your Light Flavor.
@@ -41,4 +45,4 @@ Two settings, both off by default, and both only apply where the style does (dar
 | 2026-11-03 | dashboard, a course page | Dark mode set by `dark-mode.user.js` in Violentmonkey 2.50.0: the site's dark CSS and Mocha apply on both pages. |
 | 2026-12-13 | A test page built from the classes in the style (navbar, tabs, card, buttons, badges, alerts, fields, list rows, menu, popover, toast, tooltip, dialog, table, progress) | No color outside the palette apart from tints and Latte mixes, and no text under 3:1, in Mocha and in Latte; Latte with the yellow accent and both switches on shows no leftover rounding but the exceptions, and Flat leaves the marker of the open course page. The real site was not reachable without a login (every address answers 404), so no real page was looked at: the login page, the course page, the gradebook, the editor, the quiz and the calendar were only compiled. |
 
-No screenshots, because every page behind the login shows a student's name and courses.
+No pictures yet. Every page behind the login shows a student's name and courses, and the server didn't answer when the pictures of the other styles were taken.

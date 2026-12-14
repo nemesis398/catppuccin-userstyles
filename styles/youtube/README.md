@@ -4,6 +4,22 @@ Catppuccin for YouTube: the main site, YouTube Studio, YouTube Music, the mobile
 
 **Turn off the official Catppuccin YouTube style** (or delete it) before you install this one. Both apply to the same pages, and whichever Stylus loads last wins rule by rule.
 
+[![Install with Stylus](../../docs/install.svg)](https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/youtube/catppuccin.user.less)
+
+Needs the [Stylus](https://github.com/openstyles/stylus) extension.
+
+![YouTube in Latte, Frappé, Macchiato and Mocha, cut diagonally: the page of a channel](assets/default.webp)
+
+The default settings, with all four flavors in one picture: Latte, Frappé, Macchiato and Mocha.
+
+![The same page with square corners and without shadows](assets/options.webp)
+
+The same page with both options turned on, **Square corners** and **Flat**.
+
+![Four whole pages, one in each flavor](assets/flavors.webp)
+
+The whole page in each flavor, with the default settings.
+
 ## How the flavor is chosen
 
 | Site | Flavor |
