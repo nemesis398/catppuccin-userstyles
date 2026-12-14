@@ -36,6 +36,8 @@ The rules name Catppuccin's colors, so they hold for all four flavors. The pictu
 
 Rows are never tinted with the accent. A list has at most one accent fill. A button that rests on `surface0` goes to `surface1` under the pointer.
 
+My own sites, such as runeknowledge.de, fill the active tab with the accent, like the active workspace on the desktop. It's the only accent fill of the bar.
+
 ## Text
 
 `text` is for reading, `subtext1` for labels, `subtext0` for dates and captions, `overlay1` for placeholders, `overlay0` for what is disabled. Links are the accent.
