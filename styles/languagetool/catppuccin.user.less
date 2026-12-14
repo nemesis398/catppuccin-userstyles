@@ -2,7 +2,7 @@
 @name LanguageTool Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/languagetool
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/languagetool
-@version 2026.12.13
+@version 2026.12.14
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/languagetool/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for languagetool.org. Follows LanguageTool's own appearance setting.
@@ -210,6 +210,33 @@
 		color: var(--ctp-on-accent);
 	}
 
+	/* The top of the start page: a white veil over a blue glow. The glow takes
+	   the accent and stays weak enough for the title on top of it. */
+	.page--background--gradient::before {
+		background:
+			linear-gradient(var(--ctp-base), var(--ctp-base) 20%, transparent),
+			radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--ctp-accent) 25%, var(--ctp-base)), var(--ctp-base) 65%) !important;
+		/* Fades out below, where the glow otherwise ends in a hard edge. */
+		-webkit-mask-image: linear-gradient(#000 70%, transparent); /* ctp-allow */
+		mask-image: linear-gradient(#000 70%, transparent); /* ctp-allow */
+	}
+
+	/* The bar under the editor is a white veil in both modes. */
+	.check-status-bar::before {
+		background-color: color-mix(in srgb, var(--ctp-base) 70%, transparent);
+	}
+
+	/* The dot before a mistake has its own copy of the category's color. */
+	.error-list-item--spelling :is(.error-list-item__header, .error-list-item__preview)::before {
+		background: var(--color-spelling);
+	}
+	.error-list-item:not(.error-list-item--spelling, .error-list-item--style) :is(.error-list-item__header, .error-list-item__preview)::before {
+		background: var(--color-grammar);
+	}
+	.error-list-item--style :is(.error-list-item__header, .error-list-item__preview)::before {
+		background: var(--color-style);
+	}
+
 	/* The website's own blue (#239aff) and its green and orange buttons are
 	   the brand color; they become the accent. Buttons carry on-accent text,
 	   links and labels the accent as text. */
@@ -389,12 +416,15 @@
 
 #lt {
 	/* Round stays what says something by being round: the toggle switch, the
-	   avatar and the notification dot. :not(#ctp) outranks !important. */
+	   avatar, the notification dot and the dot before a mistake. :not(#ctp) outranks !important. */
 	.square(@on) when (@on = 1) {
 		*:not(#ctp, .switch, .switch *, .nav__user__image, [class*="avatar"], [class*="avatar"] *, [class*="notification"]) {
 			&, &::before, &::after {
 				border-radius: 0 !important;
 			}
+		}
+		:is(.error-list-item__header, .error-list-item__preview):not(#ctp, #lt)::before {
+			border-radius: 50% !important;
 		}
 	}
 
@@ -405,6 +435,9 @@
 			--lt-shadow-default: 0 0 0 1px var(--ctp-surface0) !important;
 			--lt-shadow-active: 0 0 0 1px var(--ctp-surface1) !important;
 			--lt-shadow-modal: 0 0 0 1px var(--ctp-accent) !important;
+		}
+		.page--background--gradient::before {
+			background: var(--ctp-base) !important;
 		}
 		.btn--prominent, .btn--ios-appstore, .btn--mac-appstore, .btn--mac-desktop, .btn--windows-appstore, .flash--overlay, .left-right-section video, .paraphrasing-tool__content-footer-wrapper, .paraphrasing-tool__paste, .welcome-editor__footer__button--paste, .welcome-editor__footer__button--word {
 			box-shadow: none !important;
