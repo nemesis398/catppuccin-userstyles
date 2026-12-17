@@ -2,7 +2,7 @@
 @name ITECH Moodle Catppuccin
 @namespace github.com/nemesis398/catppuccin-userstyles/styles/itech-moodle
 @homepageURL https://github.com/nemesis398/catppuccin-userstyles/tree/main/styles/itech-moodle
-@version 2026.12.13
+@version 2026.12.17
 @updateURL https://github.com/nemesis398/catppuccin-userstyles/raw/main/styles/itech-moodle/catppuccin.user.less
 @supportURL https://github.com/nemesis398/catppuccin-userstyles/issues
 @description Soothing pastel theme for the ITECH Moodle (moodle.itech-bs14.de). Follows the site's dark mode toggle.
@@ -1553,7 +1553,8 @@
 			background: @surface0 !important;
 			border-color: @surface1 !important;
 			color: @text !important;
-			> span {
+			/* Only the round icon; the label beside it stays plain text */
+			> span:first-child {
 				background: @accent !important;
 				color: @on-accent !important;
 			}
@@ -1574,6 +1575,10 @@
 		#page .block-region .block {
 			background-color: @mantle !important;
 			border-color: @surface0 !important;
+		}
+		/* The line under the course overview's heading is Bootstrap's light gray */
+		#page .block-myoverview {
+			border-color: @surface0;
 		}
 		.drawer,
 		.drawercontent {
